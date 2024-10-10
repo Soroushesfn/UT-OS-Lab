@@ -15,9 +15,27 @@
 #include "proc.h"
 #include "x86.h"
 
-static void consputc(int);
+// define arrow
+#define UP_ARROW 0xE2
+#define DN_ARROW 0xE3
+#define LFARROW 0xE4
+#define RTARROW 0xE5
+#define FORWARD 1
+#define BACKWARD 0
+#define NUMCOL 80
+#define NUMROW 25
+#define INPUT_BUF 128
+struct {
+  char buf[INPUT_BUF];
+  uint r;  // Read index
+  uint w;  // Write index
+  uint e;  // Edit index
+} input;
 
+// static voids
+static void consputc(int);
 static int panicked = 0;
+static int cap = 0;
 
 static struct {
   struct spinlock lock;
@@ -128,6 +146,50 @@ panic(char *s)
 #define CRTPORT 0x3d4
 static ushort *crt = (ushort*)P2V(0xb8000);  // CGA memory
 
+// shift forward
+void shift_forward(int pos)
+{
+  for (int i = pos + cap; i > pos; i--)
+    crt[i] = crt[i-1];
+}
+
+void shift_back(int pos)
+{
+  for (int i = pos - 1; i < pos + cap; i++)
+    crt[i] = crt[i+1];
+}
+
+static void
+move_cursor(int move)
+{
+  int pos;
+
+  // get cursor position
+  outb(CRTPORT, 14);
+  pos = inb(CRTPORT + 1) << 8;
+  outb(CRTPORT, 15);
+  pos |= inb(CRTPORT + 1);
+  
+  if (move && pos < ((((int) pos / NUMCOL) + 1)*NUMCOL - 1) && cap > 0)
+  {
+    // input.e++;
+    pos++;
+    cap--;
+  }
+  else if(!move && pos >= NUMCOL * ((int) pos / NUMCOL) + 3)
+  {
+    // input.e--;
+    pos--;
+    cap++;
+  }
+
+  outb(CRTPORT, 14);
+  outb(CRTPORT + 1, pos >> 8);
+  outb(CRTPORT, 15);
+  outb(CRTPORT + 1, pos);
+
+}
+
 static void
 cgaputc(int c)
 {
@@ -142,9 +204,13 @@ cgaputc(int c)
   if(c == '\n')
     pos += 80 - pos%80;
   else if(c == BACKSPACE){
+    shift_back(pos);
     if(pos > 0) --pos;
   } else
+  {
+    shift_forward(pos);
     crt[pos++] = (c&0xff) | 0x0700;  // black on white
+  }
 
   if(pos < 0 || pos > 25*80)
     panic("pos under/overflow");
@@ -178,14 +244,6 @@ consputc(int c)
   cgaputc(c);
 }
 
-#define INPUT_BUF 128
-struct {
-  char buf[INPUT_BUF];
-  uint r;  // Read index
-  uint w;  // Write index
-  uint e;  // Edit index
-} input;
-
 #define C(x)  ((x)-'@')  // Control-x
 
 void
@@ -213,6 +271,16 @@ consoleintr(int (*getc)(void))
         consputc(BACKSPACE);
       }
       break;
+
+    // left arrow
+    case LFARROW:
+      move_cursor(BACKWARD);
+      break;
+    // Right Arrow
+    case RTARROW:
+      move_cursor(FORWARD);
+    break;
+
     default:
       if(c != 0 && input.e-input.r < INPUT_BUF){
         c = (c == '\r') ? '\n' : c;
@@ -296,4 +364,3 @@ consoleinit(void)
 
   ioapicenable(IRQ_KBD, 0);
 }
-

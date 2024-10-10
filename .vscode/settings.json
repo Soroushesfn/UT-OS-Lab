@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "kbd.h": "c",
+        "stdio.h": "c",
+        "user.h": "c"
+    }
+}
