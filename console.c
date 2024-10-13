@@ -25,22 +25,28 @@
 #define NUMCOL 80
 #define NUMROW 25
 #define INPUT_BUF 128
+
 struct {
   char buf[INPUT_BUF];
   uint r;  // Read index
   uint w;  // Write index
   uint e;  // Edit index
+  // uint end; // End index
 } input;
 
 // static voids
 static void consputc(int);
+
+// static variables
 static int panicked = 0;
 static int cap = 0;
+
 
 static struct {
   struct spinlock lock;
   int locking;
 } cons;
+
 
 static void
 printint(int xx, int base, int sign)
@@ -147,100 +153,119 @@ panic(char *s)
 static ushort *crt = (ushort*)P2V(0xb8000);  // CGA memory
 
 // shift forward
-void shift_forward(int pos)
+void shift_forward_crt(int pos)
 {
   for (int i = pos + cap; i > pos; i--)
-    crt[i] = crt[i-1];
+    crt[i] = crt[i - 1];
 }
 
-void shift_back(int pos)
+void shift_back_crt(int pos)
 {
   for (int i = pos - 1; i < pos + cap; i++)
     crt[i] = crt[i+1];
 }
 
-static void
-move_cursor(int move)
-{
+int get_pos() {
   int pos;
 
-  // get cursor position
   outb(CRTPORT, 14);
   pos = inb(CRTPORT + 1) << 8;
   outb(CRTPORT, 15);
   pos |= inb(CRTPORT + 1);
-  
-  if (move && pos < ((((int) pos / NUMCOL) + 1)*NUMCOL - 1) && cap > 0)
-  {
-    // input.e++;
-    pos++;
-    cap--;
-  }
-  else if(!move && pos >= NUMCOL * ((int) pos / NUMCOL) + 3)
-  {
-    // input.e--;
-    pos--;
-    cap++;
-  }
 
+  return pos;
+}
+
+static void change_pos(int pos) {
   outb(CRTPORT, 14);
   outb(CRTPORT + 1, pos >> 8);
   outb(CRTPORT, 15);
   outb(CRTPORT + 1, pos);
+}
 
+static void
+move_cursor(int move)
+{
+  int pos = get_pos();
+
+  int first_write_index = NUMCOL * ((int) pos / NUMCOL) + 2;
+
+  int last_index_line = ((((int) pos / NUMCOL) + 1) * NUMCOL - 1);
+  
+  if (move && (pos < last_index_line) && (cap > 0))
+  {
+    pos++;
+    cap--;
+  }
+  else if(!move && (pos >= first_write_index))
+  {
+    if(crt[pos - 2] != ('$' | 0x0700))
+      pos--;
+    cap++;
+  }
+
+  change_pos(pos);
+}
+
+static void shift_buffer_left(char *buf)
+{
+  for (int i = input.e - cap; i < input.e; i++)
+  {
+    buf[(i) % INPUT_BUF] = buf[(i + 1) % INPUT_BUF]; // Shift elements to the right
+  }
+  input.buf[input.e] = ' ';
 }
 
 static void
 cgaputc(int c)
 {
-  int pos;
-
-  // Cursor position: col + 80*row.
-  outb(CRTPORT, 14);
-  pos = inb(CRTPORT+1) << 8;
-  outb(CRTPORT, 15);
-  pos |= inb(CRTPORT+1);
+  int pos = get_pos();
 
   if(c == '\n')
     pos += 80 - pos%80;
-  else if(c == BACKSPACE){
-    shift_back(pos);
-    if(pos > 0) --pos;
-  } else
+  else if(c == BACKSPACE) {
+    shift_back_crt(pos);
+    if(pos > 0)
+      --pos;
+  } 
+  else
   {
-    shift_forward(pos);
-    crt[pos++] = (c&0xff) | 0x0700;  // black on white
+    shift_forward_crt(pos);
+    crt[pos] = (c&0xff) | 0x0700;  // black on white
+    pos++;
   }
 
-  if(pos < 0 || pos > 25*80)
+  if(pos < 0 || pos > 25 * 80)
     panic("pos under/overflow");
 
-  if((pos/80) >= 24){  // Scroll up.
+  if((pos / 80) >= 24) {  // Scroll up.
     memmove(crt, crt+80, sizeof(crt[0])*23*80);
     pos -= 80;
     memset(crt+pos, 0, sizeof(crt[0])*(24*80 - pos));
   }
 
-  outb(CRTPORT, 14);
-  outb(CRTPORT+1, pos>>8);
-  outb(CRTPORT, 15);
-  outb(CRTPORT+1, pos);
-  crt[pos] = ' ' | 0x0700;
+  change_pos(pos);
+
+  crt[pos + cap] = ' ' | 0x0700; // space ra bezare tahe khat
 }
 
 void
 consputc(int c)
 {
-  if(panicked){
+  if(panicked) {
     cli();
     for(;;)
       ;
   }
 
-  if(c == BACKSPACE){
-    uartputc('\b'); uartputc(' '); uartputc('\b');
-  } else
+  if(c == BACKSPACE) {
+    uartputc('\b'); 
+    uartputc(' '); 
+    uartputc('\b');
+  } 
+  else
     uartputc(c);
+  
   cgaputc(c);
 }
 
@@ -265,20 +290,26 @@ consoleintr(int (*getc)(void))
         consputc(BACKSPACE);
       }
       break;
-    case C('H'): case '\x7f':  // Backspace
-      if(input.e != input.w){
-        input.e--;
-        consputc(BACKSPACE);
-      }
+    case C('H'): 
+      case '\x7f':  // Backspace
+        if(input.e != input.w && input.e - input.w > cap) {
+          if (cap > 0)
+            shift_buffer_left(input.buf);
+          input.e--;
+          consputc(BACKSPACE);
+        }
       break;
 
     // left arrow
     case LFARROW:
-      move_cursor(BACKWARD);
+      if ((input.e - cap) > input.w) // baraye inke as akhar inout gelo tar narim
+        move_cursor(BACKWARD);
       break;
+    
+
     // Right Arrow
     case RTARROW:
-      move_cursor(FORWARD);
+        move_cursor(FORWARD);
     break;
 
     default:
