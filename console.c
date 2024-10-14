@@ -152,13 +152,14 @@ panic(char *s)
 #define CRTPORT 0x3d4
 static ushort *crt = (ushort*)P2V(0xb8000);  // CGA memory
 
-// shift forward
+// shift forward crt
 void shift_forward_crt(int pos)
 {
   for (int i = pos + cap; i > pos; i--)
     crt[i] = crt[i - 1];
 }
 
+// shift backward crt
 void shift_back_crt(int pos)
 {
   for (int i = pos - 1; i < pos + cap; i++)
@@ -199,7 +200,7 @@ move_cursor(int move)
   }
   else if(!move && (pos >= first_write_index))
   {
-    if(crt[pos - 2] != ('$' | 0x0700))
+    if(crt[pos - 2] != ('$' | 0x0700)) // Not going toward dollar sign
       pos--;
     cap++;
   }
@@ -211,9 +212,17 @@ static void shift_buffer_left(char *buf)
 {
   for (int i = input.e - cap; i < input.e; i++)
   {
-    buf[(i) % INPUT_BUF] = buf[(i + 1) % INPUT_BUF]; // Shift elements to the right
+    buf[(i) % INPUT_BUF] = buf[(i + 1) % INPUT_BUF]; // Shift elements to left
   }
   input.buf[input.e] = ' ';
+}
+
+static void shift_buffer_right(char *buf)
+{
+  for (int i = input.e; i > input.e - cap; i--)
+  {
+    buf[(i) % INPUT_BUF] = buf[(i-1) % INPUT_BUF]; // Shift elements to right
+  }
 }
 
 static void
@@ -302,7 +311,7 @@ consoleintr(int (*getc)(void))
 
     // left arrow
     case LFARROW:
-      if ((input.e - cap) > input.w) // baraye inke as akhar inout gelo tar narim
+      if ((input.e - cap) > input.w) // baraye inke as akhar input gelo tar narim
         move_cursor(BACKWARD);
       break;
     
@@ -315,7 +324,12 @@ consoleintr(int (*getc)(void))
     default:
       if(c != 0 && input.e-input.r < INPUT_BUF){
         c = (c == '\r') ? '\n' : c;
-        input.buf[input.e++ % INPUT_BUF] = c;
+
+        if (c=='\n')
+          cap = 0;
+
+        shift_buffer_right(input.buf);
+        input.buf[(input.e++ - cap) % INPUT_BUF] = c;
         consputc(c);
         if(c == '\n' || c == C('D') || input.e == input.r+INPUT_BUF){
           input.w = input.e;
