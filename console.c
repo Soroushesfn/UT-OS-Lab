@@ -218,11 +218,11 @@ move_cursor(int move)
   change_pos(pos);
 }
 
-static void shift_buffer_left(char *buf)
+static void shift_buffer_left(char *buf, int shift_val)
 {
   for (int i = input.e - cap - 1; i < input.e; i++)
   {
-    buf[(i) % INPUT_BUF] = buf[(i + 1) % INPUT_BUF]; // Shift elements to left
+    buf[(i) % INPUT_BUF] = buf[(i + shift_val) % INPUT_BUF]; // Shift elements to left
   }
   input.buf[input.e] = ' ';
 }
@@ -347,7 +347,33 @@ int calculate_result()
 void print_arithmetic_form(int result)
 {
   for (int i = 0; i < 4; i++) consputc(BACKSPACE);  
-  consputc(result + '0');
+  if (result >= 10)
+  {
+    int tens = (int) result / 10;
+    int ones = (int) result % 10;
+    consputc(tens + '0');
+    consputc(ones + '0');
+  }
+  else
+    consputc(result + '0');
+}
+
+void modify_buffer_with_result(int result)
+{
+  for (int i = 0; i < 5; i++)
+  {
+    shift_buffer_left(input.buf, 1);
+    input.e -= 1;
+  }
+  if (result >= 10)
+  {
+    char tens = (result / 10) + '0';
+    char ones = (result % 10) + '0';
+    input.buf[(input.e++ - cap) % INPUT_BUF] = tens;
+    input.buf[(input.e++ - cap) % INPUT_BUF] = ones;
+  }
+  else
+    input.buf[(input.e++ - cap) % INPUT_BUF] = result + '0';
 }
 
 // end of functions for part4
@@ -432,7 +458,7 @@ consoleintr(int (*getc)(void))
       case '\x7f':  // Backspace
         if(input.e != input.w && (input.e - input.w > cap)) {
           if (cap > 0)
-            shift_buffer_left(input.buf); // Shift the buffer to the left based on the capacity (cap)
+            shift_buffer_left(input.buf, 1); // Shift the buffer to the left based on the capacity (cap)
           input.e--;
           consputc(BACKSPACE);
         }
@@ -458,7 +484,7 @@ consoleintr(int (*getc)(void))
     case KEY_DN:
       if((hist_most_res - hist_current > 0) && (hist_size != 0)) // Check for being empty or reaching the current command that we are entering
         arrow_disp(ARROW_DOWN);
-    break;
+    break; 
 
     default:
       if(c != 0 && input.e-input.r < INPUT_BUF){
@@ -493,7 +519,7 @@ consoleintr(int (*getc)(void))
           }
         }
 
-        shift_buffer_right(input.buf); // When something typed, the buffer should be shifted accoardingly
+        shift_buffer_right(input.buf); // When something typed in the middle, the buffer should be shifted accoardingly
         input.buf[(input.e++ - cap) % INPUT_BUF] = c;
         // flag for consputc (if there's a ?, then the flag might be changed
         // so the ? is not appeared)
@@ -507,6 +533,7 @@ consoleintr(int (*getc)(void))
           {
             int result = calculate_result();
             print_arithmetic_form(result);
+            modify_buffer_with_result(result);
           }
         }
 
