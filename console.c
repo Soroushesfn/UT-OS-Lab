@@ -235,7 +235,7 @@ static void shift_buffer_right(char *buf)
   }
 }
 
-  // Clear the line
+// Clear the line
 static void clear_line(){
   for (int i = 0; i < cap; i++){
     move_cursor(FORWARD);
@@ -292,8 +292,65 @@ static void arrow_disp(int direction)
   }
 }
 
+// functions for part4
 
+int is_digit(char c)
+{
+  if (c >= '0' && c <= '9')
+    return 1;
+  return 0;
+}
 
+char is_operator(char c)
+{
+    char operators[6] = {'+', '-', '=', '*', '/', '%'};
+    for (int i = 0; i < 6; i++) {
+        if (c == operators[i])
+            return operators[i];
+    }
+    return 0;
+}
+
+int check_for_pattern(int *consputc_flag) {
+  char s[5];
+  for (int i = 5; i > 0; i--)
+    s[5 - i] = input.buf[input.e - i];
+  if (is_digit(s[0]) && is_operator(s[1]) && is_digit(s[2]) && s[3] == '=' && s[4] == '?') {
+    *consputc_flag = 0;
+    return 1;    
+  }
+  return 0;
+}
+
+int apply_operation(int num1, char operator, int num2)
+{
+    switch (operator)
+    {
+    case '+': return num1 + num2; break;
+    case '-': return num1 - num2; break;
+    case '*': return num1 * num2; break;
+    case '/': return num1 / num2; break;
+    case '%': return num1 % num2; break;
+    default: return 0;
+    }
+} 
+
+int calculate_result()
+{
+  char s[5];
+  for (int i = 5; i > 0; i--)
+    s[5 - i] = input.buf[input.e - i];
+  int result = apply_operation(s[0] - '0', s[1], s[2] - '0');
+  return result;
+}
+
+void print_arithmetic_form(int result)
+{
+  for (int i = 0; i < 4; i++) consputc(BACKSPACE);  
+  consputc(result + '0');
+}
+
+// end of functions for part4
 
 static void
 cgaputc(int c)
@@ -438,7 +495,25 @@ consoleintr(int (*getc)(void))
 
         shift_buffer_right(input.buf); // When something typed, the buffer should be shifted accoardingly
         input.buf[(input.e++ - cap) % INPUT_BUF] = c;
-        consputc(c);
+        // flag for consputc (if there's a ?, then the flag might be changed
+        // so the ? is not appeared)
+        int consput_flag = 1;
+
+        // check for arithmetic pattern
+        int has_pattern = 0;
+        if (c == '?') { 
+          has_pattern = check_for_pattern(&consput_flag);
+          if (has_pattern)
+          {
+            int result = calculate_result();
+            print_arithmetic_form(result);
+          }
+        }
+
+        // conditional consput
+        if (consput_flag)  
+          consputc(c);
+        
         if(c == '\n' || c == C('D') || input.e == input.r+INPUT_BUF){
           int idx_hist = hist_most_res % 11;
           // Adding the command to the history
