@@ -40,6 +40,7 @@ struct INP_STRUCT history[11];
 int hist_size; // Number of commands stored in history (from 0 to 10 including the current input)
 int hist_current; // Current index in the history
 int hist_most_res; // Index where the most recent command is stored
+struct INP_STRUCT temp_input; // For holding "history" command when typed
 
 
 // static voids
@@ -206,10 +207,11 @@ move_cursor(int move)
     pos++;
     cap--;
   }
-  else if(!move && (pos >= first_write_index))
+  else if((!move) && (pos >= first_write_index) && ((input.e - cap) > input.w)) // For not going further than the beginning of the line
   {
-    if(crt[pos - 2] != ('$' | 0x0700)) // Not going toward dollar sign
+    if(crt[pos - 2] != (('$' & 0xff) | 0x0700)){ // Not going toward the dollar sign
       pos--;
+    }
     cap++;
   }
 
@@ -218,7 +220,7 @@ move_cursor(int move)
 
 static void shift_buffer_left(char *buf)
 {
-  for (int i = input.e - cap; i < input.e; i++)
+  for (int i = input.e - cap - 1; i < input.e; i++)
   {
     buf[(i) % INPUT_BUF] = buf[(i + 1) % INPUT_BUF]; // Shift elements to left
   }
@@ -371,9 +373,9 @@ consoleintr(int (*getc)(void))
       break;
     case C('H'): 
       case '\x7f':  // Backspace
-        if(input.e != input.w && input.e - input.w > cap) {
+        if(input.e != input.w && (input.e - input.w > cap)) {
           if (cap > 0)
-            shift_buffer_left(input.buf);
+            shift_buffer_left(input.buf); // Shift the buffer to the left based on the capacity (cap)
           input.e--;
           consputc(BACKSPACE);
         }
@@ -381,7 +383,6 @@ consoleintr(int (*getc)(void))
 
     // left arrow
     case LFARROW:
-      if ((input.e - cap) > input.w) // For not going further than the beginning of the line
         move_cursor(BACKWARD);
       break;
     
@@ -405,18 +406,44 @@ consoleintr(int (*getc)(void))
     default:
       if(c != 0 && input.e-input.r < INPUT_BUF){
         c = (c == '\r') ? '\n' : c;
-
-        if (c=='\n')
+        if(c == '\n') {
           cap = 0;
+          int is_history = 1;
+          if((input.e - input.w) == 7){
+              char *hist_commandd = "history";
+              for(int i=input.w, j=0; i< input.e; i++, j++) {
+                if(input.buf[i] != hist_commandd[j])
+                  is_history = 0;
+              }
+              temp_input = input;
+              if(is_history == 1){
+                if (hist_size != 0)
+                  consputc('\n');
+                // Priniting history
+                for(int i = 0; i < hist_size; i++){
+                  input = history[(hist_most_res - hist_size + i) % 11];
+                  input.e--;
+                  input.buf[input.e] = '\0';
+                  for (int i = (input.w); i < input.e; i++)
+                  {
+                    consputc(input.buf[i]);
+                  } 
+                  if (i != hist_size - 1)
+                    consputc('\n');
+              }
+              input = temp_input; // Recover "history" and save it to history commands
+            }
+          }
+        }
 
-        shift_buffer_right(input.buf);
+        shift_buffer_right(input.buf); // When something typed, the buffer should be shifted accoardingly
         input.buf[(input.e++ - cap) % INPUT_BUF] = c;
         consputc(c);
         if(c == '\n' || c == C('D') || input.e == input.r+INPUT_BUF){
           int idx_hist = hist_most_res % 11;
           // Adding the command to the history
-          hist_most_res++;
           history[idx_hist] = input;
+          hist_most_res++;
           hist_current = hist_most_res;
           if (hist_size < 10)
             hist_size++;
