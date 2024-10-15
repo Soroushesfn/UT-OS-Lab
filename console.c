@@ -22,17 +22,25 @@
 #define RTARROW 0xE5
 #define FORWARD 1
 #define BACKWARD 0
+#define ARROW_UP 1
+#define ARROW_DOWN 0
 #define NUMCOL 80
 #define NUMROW 25
 #define INPUT_BUF 128
 
-struct {
+struct INP_STRUCT{
   char buf[INPUT_BUF];
   uint r;  // Read index
   uint w;  // Write index
   uint e;  // Edit index
   // uint end; // End index
 } input;
+
+struct INP_STRUCT history[11];
+int hist_size; // Number of commands stored in history (from 0 to 10)
+int hist_current; // Current index in the history
+int hist_most_res; // Index where the most recent command is stored
+
 
 // static voids
 static void consputc(int);
@@ -225,6 +233,62 @@ static void shift_buffer_right(char *buf)
   }
 }
 
+  // Clear the line
+static void clear_line(){
+  for (int i = 0; i < cap; i++){
+    move_cursor(FORWARD);
+  }
+  int last = input.e; // End of line
+  cap = 0;
+  while ((input.buf[(last - 1) % INPUT_BUF] != '\n') && (last != input.w))
+  {
+    last--;
+    consputc(BACKSPACE);
+  }
+
+}
+
+static void arrow_disp(int direction)
+{
+  // Arrow up action
+  if (direction == ARROW_UP){
+    if (hist_current == hist_most_res) // Store the current command that we are entering
+    {
+      history[hist_most_res % 11] = input;
+    }
+    clear_line();
+    hist_current--;
+    input = history[hist_current % 11];
+    input.e--;
+    input.buf[input.e] = '\0';
+    for (int i = (input.w); i < input.e; i++)
+    {
+    consputc(input.buf[i]);
+    }
+  }
+
+  // Arrow down action
+  else {
+    if (hist_current < hist_most_res){
+      clear_line();
+      hist_current++;
+      input = history[hist_current % 11];
+      if ((hist_current != hist_most_res) && (input.e != input.w )){
+        input.e--;
+        input.buf[input.e] = '\0';
+      }
+      for (int i = (input.w); i < input.e; i++)
+      {
+        consputc(input.buf[i]);
+      } 
+    }
+  }
+
+}
+
+
+
+
 static void
 cgaputc(int c)
 {
@@ -279,6 +343,8 @@ consputc(int c)
 }
 
 #define C(x)  ((x)-'@')  // Control-x
+#define KEY_UP          0xE2
+#define KEY_DN          0xE3
 
 void
 consoleintr(int (*getc)(void))
@@ -315,10 +381,21 @@ consoleintr(int (*getc)(void))
         move_cursor(BACKWARD);
       break;
     
-
     // Right Arrow
     case RTARROW:
         move_cursor(FORWARD);
+    break;
+
+    // Up Arrow
+    case KEY_UP:
+      if((hist_current - hist_most_res < hist_size) && (hist_size != 0)) // Check for being empty or reaching the end of history
+        arrow_disp(ARROW_UP);
+    break;
+
+    // Down Arrow
+    case KEY_DN:
+      if((hist_most_res - hist_current > 0) && (hist_size != 0)) //Check for being empty or reaching the current command that we are entering
+        arrow_disp(ARROW_DOWN);
     break;
 
     default:
@@ -332,6 +409,12 @@ consoleintr(int (*getc)(void))
         input.buf[(input.e++ - cap) % INPUT_BUF] = c;
         consputc(c);
         if(c == '\n' || c == C('D') || input.e == input.r+INPUT_BUF){
+          int idx_hist = hist_most_res % 11;
+          hist_most_res++;
+          history[idx_hist] = input;
+          hist_current = hist_most_res;
+          if (hist_size < 10)
+            hist_size++;
           input.w = input.e;
           wakeup(&input.r);
         }

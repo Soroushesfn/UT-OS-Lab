@@ -2,6 +2,13 @@
     "files.associations": {
         "kbd.h": "c",
         "stdio.h": "c",
-        "user.h": "c"
+        "user.h": "c",
+        "array": "c",
+        "deque": "c",
+        "string": "c",
+        "unordered_map": "c",
+        "vector": "c",
+        "string_view": "c",
+        "initializer_list": "c"
     }
 }
