@@ -37,7 +37,7 @@ struct INP_STRUCT{
 } input;
 
 struct INP_STRUCT history[11];
-int hist_size; // Number of commands stored in history (from 0 to 10)
+int hist_size; // Number of commands stored in history (from 0 to 10 including the current input)
 int hist_current; // Current index in the history
 int hist_most_res; // Index where the most recent command is stored
 
@@ -250,6 +250,7 @@ static void clear_line(){
 
 static void arrow_disp(int direction)
 {
+
   // Arrow up action
   if (direction == ARROW_UP){
     if (hist_current == hist_most_res) // Store the current command that we are entering
@@ -257,10 +258,14 @@ static void arrow_disp(int direction)
       history[hist_most_res % 11] = input;
     }
     clear_line();
-    hist_current--;
+    hist_current--; // Go to the previous command
     input = history[hist_current % 11];
+
+    // Deleting '\n' from the end of the command and replacing it with null terminator
     input.e--;
     input.buf[input.e] = '\0';
+
+    // Showing the command on the screen
     for (int i = (input.w); i < input.e; i++)
     {
     consputc(input.buf[i]);
@@ -269,11 +274,11 @@ static void arrow_disp(int direction)
 
   // Arrow down action
   else {
-    if (hist_current < hist_most_res){
+    if (hist_current < hist_most_res){ // Check for reaching the end of the history or not
       clear_line();
-      hist_current++;
+      hist_current++; // Go to the next command
       input = history[hist_current % 11];
-      if ((hist_current != hist_most_res) && (input.e != input.w )){
+      if ((hist_current != hist_most_res) && (input.e != input.w)){
         input.e--;
         input.buf[input.e] = '\0';
       }
@@ -283,7 +288,6 @@ static void arrow_disp(int direction)
       } 
     }
   }
-
 }
 
 
@@ -377,7 +381,7 @@ consoleintr(int (*getc)(void))
 
     // left arrow
     case LFARROW:
-      if ((input.e - cap) > input.w) // baraye inke as akhar input gelo tar narim
+      if ((input.e - cap) > input.w) // For not going further than the beginning of the line
         move_cursor(BACKWARD);
       break;
     
@@ -388,13 +392,13 @@ consoleintr(int (*getc)(void))
 
     // Up Arrow
     case KEY_UP:
-      if((hist_current - hist_most_res < hist_size) && (hist_size != 0)) // Check for being empty or reaching the end of history
+      if((hist_most_res - hist_current < hist_size) && (hist_size != 0)) // Check for being empty or reaching the end of the history
         arrow_disp(ARROW_UP);
     break;
 
     // Down Arrow
     case KEY_DN:
-      if((hist_most_res - hist_current > 0) && (hist_size != 0)) //Check for being empty or reaching the current command that we are entering
+      if((hist_most_res - hist_current > 0) && (hist_size != 0)) // Check for being empty or reaching the current command that we are entering
         arrow_disp(ARROW_DOWN);
     break;
 
@@ -410,6 +414,7 @@ consoleintr(int (*getc)(void))
         consputc(c);
         if(c == '\n' || c == C('D') || input.e == input.r+INPUT_BUF){
           int idx_hist = hist_most_res % 11;
+          // Adding the command to the history
           hist_most_res++;
           history[idx_hist] = input;
           hist_current = hist_most_res;
