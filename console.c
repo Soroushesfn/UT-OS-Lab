@@ -28,6 +28,9 @@
 #define NUMROW 25
 #define INPUT_BUF 128
 
+// define minus character for displaying negative values
+#define MINUS 45
+
 struct INP_STRUCT{
   char buf[INPUT_BUF];
   uint r;  // Read index
@@ -354,6 +357,13 @@ void print_arithmetic_form(int result)
     consputc(tens + '0');
     consputc(ones + '0');
   }
+  else if (result < 0)
+  {
+    char positive = (result * -1) + '0';
+    consputc((char) MINUS);
+    consputc(positive);
+  }
+  
   else
     consputc(result + '0');
 }
@@ -371,6 +381,12 @@ void modify_buffer_with_result(int result)
     char ones = (result % 10) + '0';
     input.buf[(input.e++ - cap) % INPUT_BUF] = tens;
     input.buf[(input.e++ - cap) % INPUT_BUF] = ones;
+  }
+  else if (result < 0)
+  {
+    char positive = (result * -1) + '0';
+    input.buf[(input.e++ - cap) % INPUT_BUF] = (char) MINUS;
+    input.buf[(input.e++ - cap) % INPUT_BUF] = positive;
   }
   else
     input.buf[(input.e++ - cap) % INPUT_BUF] = result + '0';
