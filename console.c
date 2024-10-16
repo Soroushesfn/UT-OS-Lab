@@ -257,7 +257,7 @@ static void shift_buffer_right_copy(char *buf)
   }
 }
 
-void print_copy_input() {
+static void print_copy_input() {
   for (int i = copy_input.w; i < copy_input.e; i++)
     consputc(copy_input.buf[i]);
 }
@@ -274,7 +274,6 @@ static void clear_line(){
     last--;
     consputc(BACKSPACE);
   }
-
 }
 
 static void arrow_disp(int direction)
@@ -390,6 +389,30 @@ void print_arithmetic_form(int result)
   
   else
     consputc(result + '0');
+    
+  // change the copy_input buffer
+  if (copy_mode) {
+    for (int i = 0; i < 5; i++)
+    {
+      shift_buffer_left(copy_input.buf, 1);
+      copy_input.e -= 1;
+    }
+    if (result >= 10)
+    {
+      char tens = (result / 10) + '0';
+      char ones = (result % 10) + '0';
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = tens;
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = ones;
+    }
+    else if (result < 0)
+    {
+      char positive = (result * -1) + '0';
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = (char) MINUS;
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = positive;
+    }
+    else
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = result + '0';
+  }
 }
 
 void modify_buffer_with_result(int result)
