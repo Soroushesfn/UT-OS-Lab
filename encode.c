@@ -3,12 +3,12 @@
 #include "user.h"
 #include "fcntl.h"
 
-#define SHIFT 4  // Sum of our numbers mod 26
+#define NUM_OF_SHIFT 17  // Sum of our numbers mod 26
 #define ARR_LEN 500
-#define LEN 26
+#define NUM_OF_LETTERS 26
 
 
-// For concatenating each part of thr string together
+// For concatenating each part of the string together
 void new_strcat(char *dest, const char *src) {
   while (*dest) {
     dest++; 
@@ -20,52 +20,53 @@ void new_strcat(char *dest, const char *src) {
 }
 
 // Function to encode using Caesar Cipher
-void encode(char* input, char* output) {
+void encode(char* inp_buf, char* out_buf) {
   int i;
-  for(i = 0; input[i] != '\0'; i++) {
-    char c = input[i];
+  for(i = 0; inp_buf[i] != '\0'; i++) {
+    char c = inp_buf[i];
 
     // Shifting based on the character
     if(c >= 'A' && c <= 'Z') {
-      output[i] = ((c - 'A' + SHIFT) % LEN) + 'A';
+      out_buf[i] = ((c - 'A' + NUM_OF_SHIFT) % NUM_OF_LETTERS) + 'A';
     }
     else if(c >= 'a' && c <= 'z') {
-      output[i] = ((c - 'a' + SHIFT) % LEN) + 'a';
+      out_buf[i] = ((c - 'a' + NUM_OF_SHIFT) % NUM_OF_LETTERS) + 'a';
     }
     else {
-      output[i] = c;
+      out_buf[i] = c;
     }
   }
-  output[i] = '\0'; // Putting null at the end of the string
+  out_buf[i] = '\0'; // Putting null at the end of the string
 }
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-    printf(2, "Error\n");
+    printf(2, "Too few arguments for encode command\n");
     exit();
   }
 
-  char input[ARR_LEN];
-  char output[ARR_LEN];
+  char inp_buf[ARR_LEN];
+  char out_buf[ARR_LEN];
 
   // Empty Input 
-  input[0] = '\0';
+  inp_buf[0] = '\0';
+  // Obtain inp_buf
   for (int i = 1; i < argc; i++) {
     // Concatenate evety parts of the string that is seperated by space
-    new_strcat(input, argv[i]); 
+    new_strcat(inp_buf, argv[i]); 
     if (i < argc - 1) {
-      new_strcat(input, " ");  // Add a space between words
+      new_strcat(inp_buf, " ");  // Add a space between words
     }
   }
 
-  encode(input, output);
-  // Write the encoded output to "result.txt"
+  encode(inp_buf, out_buf);
+  // Write the encoded out_buf to "result.txt"
   int new_file = open("result.txt", O_CREATE | O_RDWR);
   if (new_file < 0) {
-    printf(2, "Error: could not open result.txt\n");
+    printf(2, "Error occured while opennig result.txt\n");
     exit();
   }
-  write(new_file, output, strlen(output));
+  write(new_file, out_buf, strlen(out_buf));
   close(new_file);
   exit();
 }

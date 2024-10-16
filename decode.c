@@ -3,11 +3,11 @@
 #include "user.h"
 #include "fcntl.h"
 
-#define SHIFT 4  // Sum of our numbers mod 26
+#define NUM_OF_SHIFT 17  // Sum of our numbers mod 26
 #define ARR_LEN 500
-#define LEN 26
+#define NUM_OF_LETTERS 26
 
-// For concatenating each part of thr string together
+// For concatenating each part of the string together
 void mystrcat(char *dest, const char *src) {
   while (*dest) {
     dest++;  
@@ -18,48 +18,48 @@ void mystrcat(char *dest, const char *src) {
   *dest = '\0';  
 }
 
-void decode(char* input, char* output) {
+void decode(char* inp_buf, char* out_buf) {
   int i;
-  for(i = 0; input[i] != '\0'; i++) {
-    char c = input[i];
+  for(i = 0; inp_buf[i] != '\0'; i++) {
+    char c = inp_buf[i];
 
     if(c >= 'A' && c <= 'Z') {
-      output[i] = ((c - 'A' - SHIFT + 26) % 26) + 'A';
+      out_buf[i] = ((c - 'A' - NUM_OF_SHIFT + 26) % 26) + 'A';
     }
     else if(c >= 'a' && c <= 'z') {
-      output[i] = ((c - 'a' - SHIFT + 26) % 26) + 'a';
+      out_buf[i] = ((c - 'a' - NUM_OF_SHIFT + 26) % 26) + 'a';
     }
     else {
-      output[i] = c;
+      out_buf[i] = c;
     }
   }
-  output[i] = '\0'; // Null-terminate the string
+  out_buf[i] = '\0'; // Null-terminate the string
 }
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-    printf(2, "Error\n");
+    printf(2, "Too few arguments for encode command\n");
     exit();
   }
 
-  char input[ARR_LEN];
-  char output[ARR_LEN];
-  input[0] = '\0';  
+  char inp_buf[ARR_LEN];
+  char out_buf[ARR_LEN];
+  inp_buf[0] = '\0';  
   for (int i = 1; i < argc; i++) {
-    mystrcat(input, argv[i]); 
+    mystrcat(inp_buf, argv[i]); 
     if (i < argc - 1) {
-      mystrcat(input, " "); 
+      mystrcat(inp_buf, " "); 
     }
   }
-  decode(input, output);
+  decode(inp_buf, out_buf);
 
-  // Write the decoded output to "result.txt"
+  // Write the decoded out_buf to "result.txt"
   int new_file = open("result.txt", O_CREATE | O_RDWR);
   if (new_file < 0) {
-    printf(2, "Error: could not open result.txt\n");
+    printf(2, "Error occured while opennig result.txt\n");
     exit();
   }
-  write(new_file, output, strlen(output));
+  write(new_file, out_buf, strlen(out_buf));
   close(new_file);
   exit();
 }
