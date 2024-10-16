@@ -73,6 +73,9 @@ runcmd(struct cmd *cmd)
 
   case EXEC:
     ecmd = (struct execcmd*)cmd;
+    char* hist = "history";
+    if(strcmp(ecmd->argv[0], hist) == 0)
+      break;
     if(ecmd->argv[0] == 0)
       exit();
     exec(ecmd->argv[0], ecmd->argv);

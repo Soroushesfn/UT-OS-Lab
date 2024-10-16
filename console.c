@@ -558,10 +558,12 @@ consoleintr(int (*getc)(void))
         if(c == '\n') {
           cap = 0;
           int is_history = 1;
-          if((input.e - input.w) == 7){
+          if((input.e - input.w) >= 7){
               char *hist_commandd = "history";
               for(int i=input.w, j=0; i< input.e; i++, j++) {
-                if(input.buf[i] != hist_commandd[j])
+                if(j <= 6 && input.buf[i] != hist_commandd[j])
+                  is_history = 0;
+                else if((j>=7) && (input.buf[i] != ' ')) // Accepting history command with spaces after it
                   is_history = 0;
               }
               temp_input = input;
