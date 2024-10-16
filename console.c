@@ -36,8 +36,7 @@ struct INP_STRUCT{
   uint r;  // Read index
   uint w;  // Write index
   uint e;  // Edit index
-  // uint end; // End index
-} input;
+} input, copy_input;
 
 struct INP_STRUCT history[11];
 int hist_size; // Number of commands stored in history (from 0 to 10 including the current input)
@@ -52,7 +51,8 @@ static void consputc(int);
 // static variables
 static int panicked = 0;
 static int cap = 0;
-
+static int copy_mode = 0; // Flag to indicate if we are in copy mode
+static int cap_copy = 0;
 
 static struct {
   struct spinlock lock;
@@ -236,6 +236,30 @@ static void shift_buffer_right(char *buf)
   {
     buf[(i) % INPUT_BUF] = buf[(i-1) % INPUT_BUF]; // Shift elements to right
   }
+}
+
+// shift elements in copy_input to left
+static void shift_buffer_left_copy(char *buf)
+{
+  for (int i = copy_input.e - cap_copy - 1; i < copy_input.e; i++)
+  {
+    buf[(i) % INPUT_BUF] = buf[(i + 1) % INPUT_BUF];
+  }
+  copy_input.buf[copy_input.e] = ' ';
+}
+
+// shift elements in copy_input to right
+static void shift_buffer_right_copy(char *buf)
+{
+  for (int i = copy_input.e; i > copy_input.e - cap_copy; i--)
+  {
+    buf[(i) % INPUT_BUF] = buf[(i-1) % INPUT_BUF];
+  }
+}
+
+void print_copy_input() {
+  for (int i = copy_input.w; i < copy_input.e; i++)
+    consputc(copy_input.buf[i]);
 }
 
 // Clear the line
@@ -478,16 +502,26 @@ consoleintr(int (*getc)(void))
           input.e--;
           consputc(BACKSPACE);
         }
+        if(copy_input.e != copy_input.w && (copy_input.e - copy_input.w > cap_copy) && (copy_mode=1)) {
+          if (cap_copy > 0) {
+            shift_buffer_left_copy(copy_input.buf); // Shift the buffer to the left based on the capacity (cap)
+          }
+          copy_input.e--;
+        }
       break;
 
     // left arrow
     case LFARROW:
         move_cursor(BACKWARD);
+        if ((copy_input.e - cap_copy) > copy_input.w && copy_mode == 1)
+          cap_copy++;
       break;
     
     // Right Arrow
     case RTARROW:
         move_cursor(FORWARD);
+        if (cap_copy > 0 && copy_mode == 1)
+          cap_copy--;
     break;
 
     // Up Arrow
@@ -500,7 +534,23 @@ consoleintr(int (*getc)(void))
     case KEY_DN:
       if((hist_most_res - hist_current > 0) && (hist_size != 0)) // Check for being empty or reaching the current command that we are entering
         arrow_disp(ARROW_DOWN);
-    break; 
+    break;
+
+    // Copy and Paste
+    case C('S'):  // Start copying
+      copy_input.e = copy_input.w;
+      cap_copy = 0;
+      copy_mode = 1;
+      break;
+
+    case C('F'):  // Ctrl+F to paste copied text
+      if (copy_mode == 1) {
+        copy_mode = 0;
+      }
+      print_copy_input();
+      for (int i = copy_input.w; i < copy_input.e; i++)
+        input.buf[(input.e++-cap)%INPUT_BUF] = copy_input.buf[i];
+      break;
 
     default:
       if(c != 0 && input.e-input.r < INPUT_BUF){
@@ -536,9 +586,15 @@ consoleintr(int (*getc)(void))
         }
 
         shift_buffer_right(input.buf); // When something typed in the middle, the buffer should be shifted accoardingly
+        shift_buffer_right_copy(copy_input.buf); // When something typed, the copy buffer should be shifted accoardingly
         input.buf[(input.e++ - cap) % INPUT_BUF] = c;
         // flag for consputc (if there's a ?, then the flag might be changed
         // so the ? is not appeared)
+
+        if (copy_mode==1) {
+          copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = c;
+        }
+        // consputc(c);
         int consput_flag = 1;
 
         // check for arithmetic pattern
