@@ -57,6 +57,9 @@ int main(int argc, char *argv[]) {
     if (i < argc - 1) {
       new_strcat(inp_buf, " ");  // Add a space between words
     }
+    if (i == argc - 1) {
+      new_strcat(inp_buf, "\n");
+    }
   }
 
   encode(inp_buf, out_buf);

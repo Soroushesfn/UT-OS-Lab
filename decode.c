@@ -8,7 +8,7 @@
 #define NUM_OF_LETTERS 26
 
 // For concatenating each part of the string together
-void mystrcat(char *dest, const char *src) {
+void new_strcat(char *dest, const char *src) {
   while (*dest) {
     dest++;  
   }
@@ -46,9 +46,12 @@ int main(int argc, char *argv[]) {
   char out_buf[ARR_LEN];
   inp_buf[0] = '\0';  
   for (int i = 1; i < argc; i++) {
-    mystrcat(inp_buf, argv[i]); 
+    new_strcat(inp_buf, argv[i]); 
     if (i < argc - 1) {
-      mystrcat(inp_buf, " "); 
+      new_strcat(inp_buf, " "); 
+    }
+    if (i == argc - 1) {
+      new_strcat(inp_buf, "\n");
     }
   }
   decode(inp_buf, out_buf);
