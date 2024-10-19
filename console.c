@@ -201,16 +201,16 @@ move_cursor(int move)
 {
   int pos = get_pos();
 
-  int first_write_index = NUMCOL * ((int) pos / NUMCOL) + 2;
+  // int first_write_index = NUMCOL * ((int) pos / NUMCOL) + 2;
 
-  int last_index_line = ((((int) pos / NUMCOL) + 1) * NUMCOL - 1);
+  // int last_index_line = ((((int) pos / NUMCOL) + 1) * NUMCOL - 1);
   
-  if (move && (pos < last_index_line) && (cap > 0))
+  if (move  && (cap > 0))
   {
     pos++;
     cap--;
   }
-  else if((!move) && (pos >= first_write_index) && ((input.e - cap) > input.w)) // For not going further than the beginning of the line
+  else if((!move) && ((input.e - cap) > input.w)) // For not going further than the beginning of the line
   {
     if(crt[pos - 2] != (('$' & 0xff) | 0x0700)){ // Not going toward the dollar sign
       pos--;
@@ -264,12 +264,12 @@ static void print_copy_input() {
 
 // Clear the line
 static void clear_line(){
-  for (int i = 0; i < cap; i++){
+  for (int i = 0; i < cap+128; i++){
     move_cursor(FORWARD);
   }
-  int last = input.e; // End of line
   cap = 0;
-  while ((input.buf[(last - 1) % INPUT_BUF] != '\n') && (last != input.w))
+  int last = input.e; // End of line
+  while ((last != input.w) && (input.buf[(last - 1) % INPUT_BUF] != '\n'))
   {
     last--;
     consputc(BACKSPACE);
@@ -535,6 +535,7 @@ consoleintr(int (*getc)(void))
 
     // left arrow
     case LFARROW:
+
         move_cursor(BACKWARD);
         if ((copy_input.e - cap_copy) > copy_input.w && copy_mode == 1)
           cap_copy++;
@@ -579,6 +580,7 @@ consoleintr(int (*getc)(void))
       if(c != 0 && input.e-input.r < INPUT_BUF){
         c = (c == '\r') ? '\n' : c;
         if(c == '\n') {
+          // consputc(input.buf[cap]);
           cap = 0;
           int is_history = 1;
           if((input.e - input.w) >= 7){
@@ -595,7 +597,7 @@ consoleintr(int (*getc)(void))
                   consputc('\n');
                 // Priniting history
                 for(int i = 0; i < hist_size; i++){
-                  input = history[(hist_most_res - hist_size + i) % 11];
+                  input = history[(hist_most_res - i + 10) % 11];
                   input.e--;
                   input.buf[input.e] = '\0';
                   for (int i = (input.w); i < input.e; i++)
