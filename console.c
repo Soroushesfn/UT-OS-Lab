@@ -30,6 +30,7 @@
 
 // define minus character for displaying negative values
 #define MINUS 45
+#define DOT 46
 
 struct INP_STRUCT{
   char buf[INPUT_BUF];
@@ -337,10 +338,11 @@ char is_operator(char c)
     return 0;
 }
 
-int check_for_pattern(int *consputc_flag) {
+int check_for_pattern(int *consputc_flag, int cap) {
   char s[5];
-  for (int i = 5; i > 0; i--)
-    s[5 - i] = input.buf[input.e - i];
+  for (int i = 5; i > 0; i--) {
+    s[5 - i] = input.buf[input.e - cap - i];
+  }
   if (is_digit(s[0]) && is_operator(s[1]) && is_digit(s[2]) && s[3] == '=' && s[4] == '?') {
     *consputc_flag = 0;
     return 1;    
@@ -348,95 +350,129 @@ int check_for_pattern(int *consputc_flag) {
   return 0;
 }
 
-int apply_operation(int num1, char operator, int num2)
+float apply_operation(int num1, char operator, int num2)
 {
     switch (operator)
     {
     case '+': return num1 + num2; break;
     case '-': return num1 - num2; break;
     case '*': return num1 * num2; break;
-    case '/': return num1 / num2; break;
+    case '/': return (float) num1 / (float) num2; break;
     case '%': return num1 % num2; break;
-    default: return 0;
+    default: return 0.0;
     }
 } 
 
-int calculate_result()
+float calculate_result(int cap)
 {
   char s[5];
   for (int i = 5; i > 0; i--)
-    s[5 - i] = input.buf[input.e - i];
-  int result = apply_operation(s[0] - '0', s[1], s[2] - '0');
+    s[5 - i] = input.buf[input.e - cap - i];
+  float result = apply_operation(s[0] - '0', s[1], s[2] - '0');
   return result;
 }
 
-void print_arithmetic_form(int result)
+int is_integral(float result)
+{
+  float integral = (int) result;
+  float decimal = result - integral;
+  if (decimal == 0.0)
+    return 1;
+  else
+    return 0;
+}
+
+void print_arithmetic_form(float result)
 {
   for (int i = 0; i < 4; i++) consputc(BACKSPACE);  
-  if (result >= 10)
-  {
-    int tens = (int) result / 10;
-    int ones = (int) result % 10;
-    consputc(tens + '0');
-    consputc(ones + '0');
-  }
-  else if (result < 0)
-  {
-    char positive = (result * -1) + '0';
-    consputc((char) MINUS);
-    consputc(positive);
-  }
-  
-  else
-    consputc(result + '0');
-    
-  // change the copy_input buffer
-  if (copy_mode) {
-    for (int i = 0; i < 5; i++)
-    {
-      shift_buffer_left(copy_input.buf, 1);
-      copy_input.e -= 1;
-    }
+  // check if it has decimal
+  if (is_integral(result)) { 
     if (result >= 10)
     {
-      char tens = (result / 10) + '0';
-      char ones = (result % 10) + '0';
-      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = tens;
-      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = ones;
+      int tens = (int) result / 10;
+      int ones = (int) result % 10;
+      consputc(tens + '0');
+      consputc(ones + '0');
     }
     else if (result < 0)
     {
       char positive = (result * -1) + '0';
-      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = (char) MINUS;
-      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = positive;
+      consputc((char) MINUS);
+      consputc(positive);
     }
     else
-      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = result + '0';
+      consputc(result + '0');
+  }
+  else // fractional number
+  {
+    int integral = (int) result;
+    float decimal = result - integral;
+    int decimal_one_digit = (int) (decimal * 10);
+    consputc(integral + '0');
+    consputc((char) DOT);
+    consputc(decimal_one_digit + '0');
+  }
+    
+  // change the copy_input buffer
+  if (copy_mode) {
+    if (is_integral(result)) {
+      for (int i = 0; i < 5; i++)
+      {
+        shift_buffer_left(copy_input.buf, 1);
+        copy_input.e -= 1;
+      }
+      if (result >= 10)
+      {
+        char tens = (result / 10) + '0';
+        char ones = ((int) result % 10) + '0';
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = tens;
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = ones;
+      }
+      else if (result < 0)
+      {
+        char positive = (result * -1) + '0';
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = (char) MINUS;
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = positive;
+      }
+      else
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = result + '0';
+    }
   }
 }
 
-void modify_buffer_with_result(int result)
+void modify_buffer_with_result(float result)
 {
   for (int i = 0; i < 5; i++)
   {
     shift_buffer_left(input.buf, 1);
     input.e -= 1;
   }
-  if (result >= 10)
-  {
-    char tens = (result / 10) + '0';
-    char ones = (result % 10) + '0';
-    input.buf[(input.e++ - cap) % INPUT_BUF] = tens;
-    input.buf[(input.e++ - cap) % INPUT_BUF] = ones;
+  if (is_integral(result)) {
+    if (result >= 10)
+    {
+      char tens = (result / 10) + '0';
+      char ones = ((int) result % 10) + '0';
+      input.buf[(input.e++ - cap) % INPUT_BUF] = tens;
+      input.buf[(input.e++ - cap) % INPUT_BUF] = ones;
+    }
+    else if (result < 0)
+    {
+      char positive = (result * -1) + '0';
+      input.buf[(input.e++ - cap) % INPUT_BUF] = (char) MINUS;
+      input.buf[(input.e++ - cap) % INPUT_BUF] = positive;
+    }
+    else
+      input.buf[(input.e++ - cap) % INPUT_BUF] = result + '0';
   }
-  else if (result < 0)
+  else // fractional number
   {
-    char positive = (result * -1) + '0';
-    input.buf[(input.e++ - cap) % INPUT_BUF] = (char) MINUS;
-    input.buf[(input.e++ - cap) % INPUT_BUF] = positive;
+    int integral = (int) result;
+    float decimal = result - integral;
+    int decimal_one_digit = (int) (decimal * 10);
+    input.buf[(input.e++ - cap) % INPUT_BUF] = integral + '0';
+    input.buf[(input.e++ - cap) % INPUT_BUF] = (char) DOT;
+    input.buf[(input.e++ - cap) % INPUT_BUF] = decimal_one_digit + '0';
   }
-  else
-    input.buf[(input.e++ - cap) % INPUT_BUF] = result + '0';
 }
 
 // end of functions for part4
@@ -627,11 +663,11 @@ consoleintr(int (*getc)(void))
 
         // check for arithmetic pattern
         int has_pattern = 0;
-        if (c == '?') { 
-          has_pattern = check_for_pattern(&consput_flag);
+        if (c == '?') {
+          has_pattern = check_for_pattern(&consput_flag, cap);
           if (has_pattern)
           {
-            int result = calculate_result();
+            float result = calculate_result(cap);
             print_arithmetic_form(result);
             modify_buffer_with_result(result);
           }
