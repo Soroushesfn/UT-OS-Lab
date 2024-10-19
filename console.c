@@ -578,6 +578,7 @@ consoleintr(int (*getc)(void))
 
     default:
       if(c != 0 && input.e-input.r < INPUT_BUF){
+        history[hist_current % 11] = input;
         c = (c == '\r') ? '\n' : c;
         if(c == '\n') {
           // consputc(input.buf[cap]);
