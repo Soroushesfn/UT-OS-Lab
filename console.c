@@ -452,25 +452,35 @@ void modify_buffer_with_result(float result)
     {
       char tens = (result / 10) + '0';
       char ones = ((int) result % 10) + '0';
+      shift_buffer_right(input.buf);
       input.buf[(input.e++ - cap) % INPUT_BUF] = tens;
+      shift_buffer_right(input.buf);
       input.buf[(input.e++ - cap) % INPUT_BUF] = ones;
     }
     else if (result < 0)
     {
       char positive = (result * -1) + '0';
+      shift_buffer_right(input.buf);
       input.buf[(input.e++ - cap) % INPUT_BUF] = (char) MINUS;
+      shift_buffer_right(input.buf);
       input.buf[(input.e++ - cap) % INPUT_BUF] = positive;
     }
     else
+    {
+      shift_buffer_right(input.buf);
       input.buf[(input.e++ - cap) % INPUT_BUF] = result + '0';
+    }
   }
   else // fractional number
   {
     int integral = (int) result;
     float decimal = result - integral;
     int decimal_one_digit = (int) (decimal * 10);
+    shift_buffer_right(input.buf);
     input.buf[(input.e++ - cap) % INPUT_BUF] = integral + '0';
+    shift_buffer_right(input.buf);
     input.buf[(input.e++ - cap) % INPUT_BUF] = (char) DOT;
+    shift_buffer_right(input.buf);
     input.buf[(input.e++ - cap) % INPUT_BUF] = decimal_one_digit + '0';
   }
 }
