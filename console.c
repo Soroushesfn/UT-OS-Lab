@@ -412,32 +412,6 @@ void print_arithmetic_form(float result)
     consputc((char) DOT);
     consputc(decimal_one_digit + '0');
   }
-    
-  // change the copy_input buffer
-  if (copy_mode) {
-    if (is_integral(result)) {
-      for (int i = 0; i < 5; i++)
-      {
-        shift_buffer_left(copy_input.buf, 1);
-        copy_input.e -= 1;
-      }
-      if (result >= 10)
-      {
-        char tens = (result / 10) + '0';
-        char ones = ((int) result % 10) + '0';
-        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = tens;
-        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = ones;
-      }
-      else if (result < 0)
-      {
-        char positive = (result * -1) + '0';
-        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = (char) MINUS;
-        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = positive;
-      }
-      else
-        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = result + '0';
-    }
-  }
 }
 
 void modify_buffer_with_result(float result)
@@ -483,8 +457,52 @@ void modify_buffer_with_result(float result)
     shift_buffer_right(input.buf);
     input.buf[(input.e++ - cap) % INPUT_BUF] = decimal_one_digit + '0';
   }
-}
 
+  // change the copy_input buffer
+  if (copy_mode) {
+    for (int i = 0; i < 5; i++)
+    {
+      shift_buffer_left_copy(copy_input.buf);
+      copy_input.e -= 1;
+    }
+    if (is_integral(result)) {
+      if (result >= 10)
+      {
+        char tens = (result / 10) + '0';
+        char ones = ((int) result % 10) + '0';
+        shift_buffer_right(copy_input.buf);
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = tens;
+        shift_buffer_right(copy_input.buf);
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = ones;
+      }
+      else if (result < 0)
+      {
+        char positive = (result * -1) + '0';
+        shift_buffer_right(copy_input.buf);
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = (char) MINUS;
+        shift_buffer_right(copy_input.buf);
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = positive;
+      }
+      else
+      {
+        shift_buffer_right(copy_input.buf);
+        copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = result + '0';
+      }
+    }
+    else // fractional number
+    {
+      int integral = (int) result;
+      float decimal = result - integral;
+      int decimal_one_digit = (int) (decimal * 10);
+      shift_buffer_right(copy_input.buf);
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = integral + '0';
+      shift_buffer_right(copy_input.buf);
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = (char) DOT;
+      shift_buffer_right(copy_input.buf);
+      copy_input.buf[(copy_input.e++ - cap_copy) % INPUT_BUF] = decimal_one_digit + '0';
+    }
+  }
+}
 // end of functions for part4
 
 static void
