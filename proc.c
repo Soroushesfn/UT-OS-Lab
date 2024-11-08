@@ -532,3 +532,30 @@ procdump(void)
     cprintf("\n");
   }
 }
+
+int
+create_palindrome(int inp)
+{
+  int temp = inp;
+  int digit = 0;
+  while (temp >= 1){
+    digit++;
+    temp/=10;
+  }
+  int temp_2 = inp;
+  for (int i = 0;i<digit;i++){
+    inp*=10;
+  }
+  while (digit>0){
+    int rem = temp_2%10;
+    int a = digit-1;
+    while(a>0){
+      rem*=10;
+      a--;
+    }
+    inp+=rem;
+    digit--;
+    temp_2/=10;
+  }
+  return inp;
+}

@@ -89,3 +89,11 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+int
+sys_create_palindrome(void)
+{
+  int num = myproc()->tf->ecx; // read the number from ecx register
+  cprintf("Kernel : create_palindrome() function is called\n");
+  return create_palindrome(num);
+}
