@@ -4,7 +4,7 @@
 
 int main(int argc, char* argv[]){
     if (argc!=2){
-        printf(2, "Arguments Error.\n");
+        printf(2, "Arguments not correctly passed.\n");
         exit();
     }
     else{
@@ -16,7 +16,7 @@ int main(int argc, char* argv[]){
             : "=r" (saved_ecx) // output : %0 refers to saved_ecx
             : "r" (n) // input : %1 refers to n
         );
-        int res = create_palindrome();
+        int res = create_palindrome(n);
         printf(1, "User : create_palindrome() function is called\n");
         printf(1, "Palindrome value for %d is %d\n", n,res);
         asm("movl %0, %%ecx" // move the last stored information back to ecx

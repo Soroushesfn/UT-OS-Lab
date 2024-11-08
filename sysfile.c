@@ -442,3 +442,129 @@ sys_pipe(void)
   fd[1] = fd1;
   return 0;
 }
+
+int
+remove_file(struct inode *dp, char *name)
+{
+    uint i;
+    struct dirent de;
+    for(i = 0; i < dp->size; i += sizeof(de)){
+        if(readi(dp, (char*)&de, i, sizeof(de)) != sizeof(de))
+            panic("remove_file: readi");
+        if(de.inum == 0)
+            continue;
+        if(namecmp(name, de.name) == 0){
+            memset(&de, 0, sizeof(de));
+            if(writei(dp, (char*)&de, i, sizeof(de)) != sizeof(de))
+                panic("remove_file: writei");
+            return 0;
+        }
+    }
+    return -1; 
+}
+
+
+int
+sys_move_file(void)
+{
+    char *src_path, *dest_path;
+    struct inode *ip = 0, *src_dir_inode = 0, *dest_dir_inode = 0;
+    char name[DIRSIZ];
+    uint off;
+    struct dirent de;
+    int same_dir = 0;
+    int result = -1;
+
+    if(argstr(0, &src_path) < 0 || argstr(1, &dest_path) < 0)
+        return -1;
+    begin_op();
+
+    ip = namei(src_path);
+    src_dir_inode = nameiparent(src_path, name);
+    dest_dir_inode = namei(dest_path);
+
+    if(ip == 0){
+        end_op();
+        return -1;
+    }
+    ilock(ip);
+
+    if(ip->type == T_DIR){
+        iunlockput(ip);
+        end_op();
+        return -1;
+    }
+
+    if(src_dir_inode == 0){
+        iunlockput(ip);
+        end_op();
+        return -1;
+    }
+
+    if(dest_dir_inode == 0){
+        iput(src_dir_inode); 
+        iunlockput(ip);
+        end_op();
+        return -1;
+    }
+
+    if(src_dir_inode->inum < dest_dir_inode->inum){
+        ilock(src_dir_inode);
+        ilock(dest_dir_inode);
+    } else if(src_dir_inode->inum > dest_dir_inode->inum){
+        ilock(dest_dir_inode);
+        ilock(src_dir_inode);
+    } else {
+        ilock(src_dir_inode);
+        same_dir = 1;
+    }
+
+    if(dest_dir_inode->type != T_DIR){
+        result = -1;
+    } else if(dirlookup(dest_dir_inode, name, 0) != 0){
+        result = -1;
+    } else if(dirlink(dest_dir_inode, name, ip->inum) < 0){
+        result = -1;
+    } else {
+        ip->nlink++;
+        iupdate(ip);
+
+        if(!same_dir){
+            if(dirlookup(src_dir_inode, name, &off) == 0){
+                remove_file(dest_dir_inode, name);
+                ip->nlink--;
+                iupdate(ip);
+                result = -1;
+            } 
+            else {
+                memset(&de, 0, sizeof(de));
+                if(writei(src_dir_inode, (char*)&de, off, sizeof(de)) != sizeof(de)){
+                    remove_file(dest_dir_inode, name);
+                    ip->nlink--;
+                    iupdate(ip);
+                    result = -1;
+                } 
+                else {
+                    ip->nlink--;
+                    iupdate(ip);
+                    result = 0; 
+                }
+            }
+        } 
+        else {
+            ip->nlink--;
+            iupdate(ip);
+            result = 0; 
+        }
+    }
+    if(same_dir){
+        iunlockput(src_dir_inode);
+    } else {
+        iunlockput(dest_dir_inode);
+        iunlockput(src_dir_inode);
+    }
+    iunlockput(ip);
+    end_op();
+    return result;
+}
+

@@ -23,7 +23,8 @@ int getpid(void);
 char* sbrk(int);
 int sleep(int);
 int uptime(void);
-int create_palindrome(void);
+int create_palindrome(int);
+int move_file(const char*, const char*);
 
 // ulib.c
 int stat(const char*, struct stat*);
