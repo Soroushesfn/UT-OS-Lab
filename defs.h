@@ -37,6 +37,7 @@ int             move_file(const char*, const char*);
 // start of part 3 code
 int             get_most_invoked_syscall(int);
 // end of part 3 code
+int             sort_syscalls(int);
 
 // fs.c
 void            readsb(int dev, struct superblock *sb);

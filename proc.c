@@ -119,8 +119,15 @@ found:
   // start of part 3 code
   // initialize syscall array
   for (int i = 0; i <= MAX_NUM_OF_SYSCALLS; i++)
-    p->syscall_count[i] = 0;
+    // p->syscall_count[i] = 0;
+    p->syscalls_data[i].count = 0;
   // end of part 3 code
+
+  for (int i = 0; i < MAX_NUM_OF_SYSCALLS; i++) {
+    p->syscalls_data[i].syscall_num = MAX_NUM_OF_SYSCALLS + 1;
+    p->syscalls_data[i].count = 0;
+  }
+  p->syscall_cnt = 0;
 
   return p;
 }
@@ -570,6 +577,42 @@ create_palindrome(int inp)
   return inp;
 }
 
+int sort_syscalls(int pid) {
+  struct proc *p;
+
+  // Locate the process with the specified PID
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
+    if (p->pid == pid) {
+      // Sort the system calls by syscall number
+      for (int i = 0; i < p->syscall_cnt - 1; i++) {
+        for (int j = 0; j < p->syscall_cnt - i - 1; j++) {
+          if (p->syscalls_data[j].syscall_num > p->syscalls_data[j + 1].syscall_num) {
+            struct syscall_info temp = p->syscalls_data[j];
+            p->syscalls_data[j] = p->syscalls_data[j + 1];
+            p->syscalls_data[j + 1] = temp;
+          }
+        }
+      }
+          
+      // Print sorted system calls with names
+      cprintf("Sorted system calls for process %d:\n", pid);
+      for (int i = 0; i < p->syscall_cnt; i++) {
+        int syscall_num = p->syscalls_data[i].syscall_num;
+        char *syscall_name = syscall_names[syscall_num];
+        if (syscall_name) {
+          cprintf("System call number: %d, name: %s ,count: %d\n", syscall_num, syscall_name, p->syscalls_data[i].count);
+        } 
+        else {
+          cprintf("System call number: %d, name: unknown\n", syscall_num);
+        }
+      }
+      return 0;
+    }
+  }
+  return -1;  // PID not found
+}
+
+
 // start of part 3 code
 struct proc* get_process_by_pid(int pid) {
     struct proc *p;
@@ -591,7 +634,7 @@ int find_most_frequent_syscall(struct proc *p) {
   // check if any system call has been clled
   int syscall_exists = 0;
   for (int i = 0; i <= MAX_NUM_OF_SYSCALLS; i++) {
-    if (p->syscall_count[i] != 0)
+    if (p->syscalls_data[i].count != 0)
       syscall_exists = 1;
   }
   if (!syscall_exists) {
@@ -600,20 +643,22 @@ int find_most_frequent_syscall(struct proc *p) {
   }
 
   // find the maximum number of calls
-  int max = p->syscall_count[0];
+
+  int max = p->syscalls_data[0].count;
+  int ind = 0;
   for (int i = 1; i <= MAX_NUM_OF_SYSCALLS; i++) {
-    if (p->syscall_count[i] > max)
-      max = p->syscall_count[i];
+    cprintf("%d\n", p->syscalls_data[i].count);
+    if (p->syscalls_data[i].count > max) {
+      cprintf("%d %s\n", p->syscalls_data[i].count, syscall_names[i]);
+      max = p->syscalls_data[i].count;
+      ind = p->syscalls_data[i].syscall_num;
+    }
   }
 
   // print the system calls with maximum number of calls
-  cprintf("Maximum number of calls: %d\n", max);
+  cprintf("Maximum number of system calls of process %d is %d\n", p->pid, max);
   cprintf("System calls with the maximum number of calls:\n");
-  for (int i = 1; i <= MAX_NUM_OF_SYSCALLS; i++) {
-    if (p->syscall_count[i] == max) {
-      cprintf("- %s\n", syscall_names[i]);
-    }
-  }
+  cprintf("%s\n", syscall_names[ind]);
   return max;
 }
 // end of part 3 code

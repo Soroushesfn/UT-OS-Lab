@@ -186,6 +186,7 @@ UPROGS=\
 	_palindrome\
 	_filemove\
 	_get_most_invoked_syscall\
+	_sort_syscalls\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
@@ -257,6 +258,7 @@ EXTRA=\
 	ln.c ls.c mkdir.c rm.c stressfs.c usertests.c wc.c zombie.c filemove.c get_most_invoked_syscall.c\
 	printf.c umalloc.c\
 	palindrome.c\
+	sort_syscalls.c\
 	README dot-bochsrc *.pl toc.* runoff runoff1 runoff.list\
 	.gdbinit.tmpl gdbutil\
 

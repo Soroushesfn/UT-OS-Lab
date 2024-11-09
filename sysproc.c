@@ -122,3 +122,16 @@ sys_get_most_invoked_syscall(void)
   return max_calls;
 }
 // end of part 3 code
+
+
+int sys_sort_syscalls(void) {
+  int pid;
+
+  // Retrieve the pid argument from the kernel stack
+  if (argint(0, &pid) < 0) {
+      return -1;
+  }
+
+  // Call the actual implementation in proc.c
+  return sort_syscalls(pid);
+}

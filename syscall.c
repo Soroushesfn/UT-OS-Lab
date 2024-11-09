@@ -108,6 +108,7 @@ extern int sys_move_file(void);
 // start of part 3 code
 extern int sys_get_most_invoked_syscall(void);
 // end of part 3 code
+extern int sys_sort_syscalls(void);
 
 // start of part 3 code
 // Add system call names
@@ -135,6 +136,7 @@ char *syscall_names[] = {
     [SYS_close]    "close",
     [SYS_create_palindrome] "palindrome",
     [SYS_move_file] "move_file",
+    [SYS_sort_syscalls] "sort_syscalls",
     [SYS_get_most_invoked_syscall] "get_most_invoked_syscall"
 };
 // end of part 3 code
@@ -163,6 +165,7 @@ static int (*syscalls[])(void) = {
 [SYS_close]   sys_close,
 [SYS_create_palindrome] sys_create_palindrome,
 [SYS_move_file] sys_move_file,
+[SYS_sort_syscalls] sys_sort_syscalls,
 // start of part 3 code
 [SYS_get_most_invoked_syscall] sys_get_most_invoked_syscall
 // end of part 3 code
@@ -173,10 +176,29 @@ syscall(void)
 {
   int num;
   struct proc *curproc = myproc();
-
   num = curproc->tf->eax;
+  int found_flag=0;
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
-    curproc->syscall_count[num]++;
+    if (curproc->syscall_cnt < MAX_NUM_OF_SYSCALLS) {
+      for (int i = 0 ; i < MAX_NUM_OF_SYSCALLS; i++) {
+        if (curproc->syscalls_data[i].syscall_num == num) {
+          curproc->syscalls_data[i].count++;
+          found_flag=1;
+          break;
+        }
+      }
+      if (found_flag == 0) {
+        for (int i = 0; i < MAX_NUM_OF_SYSCALLS; i++) {
+          if (curproc->syscalls_data[i].syscall_num == MAX_NUM_OF_SYSCALLS+1) {
+            curproc->syscalls_data[i].syscall_num = num;
+            curproc->syscalls_data[i].count = 1;
+            curproc->syscall_cnt++;
+            break;
+          }
+        }
+      }
+    }
+
     curproc->tf->eax = syscalls[num]();
   } else {
     cprintf("%d %s: unknown sys call %d\n",

@@ -38,6 +38,11 @@ struct context {
 
 enum procstate { UNUSED, EMBRYO, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 
+struct syscall_info {
+  int syscall_num;
+  int count;
+};
+
 // Per-process state
 struct proc {
   uint sz;                     // Size of process memory (bytes)
@@ -52,10 +57,11 @@ struct proc {
   int killed;                  // If non-zero, have been killed
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
-  // start of part 3 code
-  int syscall_count[MAX_NUM_OF_SYSCALLS + 1];
-// end of part 3 code
   char name[16];               // Process name (debugging)
+  // start of part 3 code
+// end of part 3 code
+  struct syscall_info syscalls_data[MAX_NUM_OF_SYSCALLS + 1];
+  int syscall_cnt;
 };
 
 // Process memory is laid out contiguously, low addresses first:
