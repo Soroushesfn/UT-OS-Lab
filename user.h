@@ -25,6 +25,9 @@ int sleep(int);
 int uptime(void);
 int create_palindrome(int);
 int move_file(const char*, const char*);
+// start of part 3 code
+int get_most_invoked_syscall(int);
+// end of part 3 code
 
 // ulib.c
 int stat(const char*, struct stat*);

@@ -1,3 +1,7 @@
+// start of part 3 code
+#define MAX_NUM_OF_SYSCALLS 100
+// end of part 3 code
+
 // Per-CPU state
 struct cpu {
   uchar apicid;                // Local APIC ID
@@ -48,6 +52,9 @@ struct proc {
   int killed;                  // If non-zero, have been killed
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
+  // start of part 3 code
+  int syscall_count[MAX_NUM_OF_SYSCALLS + 1];
+// end of part 3 code
   char name[16];               // Process name (debugging)
 };
 

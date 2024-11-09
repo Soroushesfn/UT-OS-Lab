@@ -94,6 +94,31 @@ int
 sys_create_palindrome(void)
 {
   int num = myproc()->tf->ecx; // read the number from ecx register
-  cprintf("Kernel : create_palindrome() function is called\n");
+  cprintf("Kernel: create_palindrome() function is called\n");
   return create_palindrome(num);
 }
+
+// start of part 3 code
+extern struct proc* get_process_by_pid(int pid);
+int find_most_frequent_syscall(struct proc *p);
+
+int 
+sys_get_most_invoked_syscall(void)
+{
+  // get input argument
+  int pid;
+  if(argint(0, &pid) < 0) {
+    cprintf("Kernel: Invalid Input detected while getting the most invoked syscalls!\n");
+    return -1;
+  }
+  
+  struct proc *p = get_process_by_pid(pid);
+  if (!p) {
+    cprintf("Process does not exist!\n");
+    return -1;
+  }
+
+  int max_calls = find_most_frequent_syscall(p);
+  return max_calls;
+}
+// end of part 3 code

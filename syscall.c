@@ -105,6 +105,39 @@ extern int sys_write(void);
 extern int sys_uptime(void);
 extern int sys_create_palindrome(void);
 extern int sys_move_file(void);
+// start of part 3 code
+extern int sys_get_most_invoked_syscall(void);
+// end of part 3 code
+
+// start of part 3 code
+// Add system call names
+char *syscall_names[] = {
+    [SYS_fork]     "fork",
+    [SYS_exit]     "exit",
+    [SYS_wait]     "wait",
+    [SYS_pipe]     "pipe",
+    [SYS_read]     "read",
+    [SYS_kill]     "kill",
+    [SYS_exec]     "exec",
+    [SYS_fstat]    "fstat",
+    [SYS_chdir]    "chdir",
+    [SYS_dup]      "dup",
+    [SYS_getpid]   "getpid",
+    [SYS_sbrk]     "sbrk",
+    [SYS_sleep]    "sleep",
+    [SYS_uptime]   "uptime",
+    [SYS_open]     "open",
+    [SYS_write]    "write",
+    [SYS_mknod]    "mknod",
+    [SYS_unlink]   "unlink",
+    [SYS_link]     "link",
+    [SYS_mkdir]    "mkdir",
+    [SYS_close]    "close",
+    [SYS_create_palindrome] "palindrome",
+    [SYS_move_file] "move_file",
+    [SYS_get_most_invoked_syscall] "get_most_invoked_syscall"
+};
+// end of part 3 code
 
 static int (*syscalls[])(void) = {
 [SYS_fork]    sys_fork,
@@ -130,6 +163,9 @@ static int (*syscalls[])(void) = {
 [SYS_close]   sys_close,
 [SYS_create_palindrome] sys_create_palindrome,
 [SYS_move_file] sys_move_file,
+// start of part 3 code
+[SYS_get_most_invoked_syscall] sys_get_most_invoked_syscall
+// end of part 3 code
 };
 
 void
@@ -140,6 +176,7 @@ syscall(void)
 
   num = curproc->tf->eax;
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+    curproc->syscall_count[num]++;
     curproc->tf->eax = syscalls[num]();
   } else {
     cprintf("%d %s: unknown sys call %d\n",

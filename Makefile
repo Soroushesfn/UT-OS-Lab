@@ -185,6 +185,7 @@ UPROGS=\
 	_decode\
 	_palindrome\
 	_filemove\
+	_get_most_invoked_syscall\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
@@ -253,7 +254,7 @@ qemu-nox-gdb: fs.img xv6.img .gdbinit
 
 EXTRA=\
 	mkfs.c ulib.c user.h cat.c echo.c forktest.c grep.c kill.c\
-	ln.c ls.c mkdir.c rm.c stressfs.c usertests.c wc.c zombie.c filemove.c\
+	ln.c ls.c mkdir.c rm.c stressfs.c usertests.c wc.c zombie.c filemove.c get_most_invoked_syscall.c\
 	printf.c umalloc.c\
 	palindrome.c\
 	README dot-bochsrc *.pl toc.* runoff runoff1 runoff.list\

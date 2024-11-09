@@ -34,6 +34,9 @@ int             fileread(struct file*, char*, int n);
 int             filestat(struct file*, struct stat*);
 int             filewrite(struct file*, char*, int n);
 int             move_file(const char*, const char*); 
+// start of part 3 code
+int             get_most_invoked_syscall(int);
+// end of part 3 code
 
 // fs.c
 void            readsb(int dev, struct superblock *sb);

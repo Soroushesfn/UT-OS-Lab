@@ -22,3 +22,6 @@
 #define SYS_close  21
 #define SYS_create_palindrome  22
 #define SYS_move_file  23
+// start of part 3 code
+#define SYS_get_most_invoked_syscall 24
+// end of part 3 code
