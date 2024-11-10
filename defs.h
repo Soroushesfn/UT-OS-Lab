@@ -126,6 +126,8 @@ int             wait(void);
 void            wakeup(void*);
 void            yield(void);
 int             create_palindrome(int);
+int             list_all_processes(void);
+
 
 // swtch.S
 void            swtch(struct context**, struct context*);
