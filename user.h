@@ -23,7 +23,7 @@ int getpid(void);
 char* sbrk(int);
 int sleep(int);
 int uptime(void);
-int create_palindrome(int);
+void create_palindrome(void);
 int move_file(const char*, const char*);
 // start of part 3 code
 int get_most_invoked_syscall(int);

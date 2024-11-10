@@ -93,9 +93,12 @@ sys_uptime(void)
 int
 sys_create_palindrome(void)
 {
-  int num = myproc()->tf->ecx; // read the number from ecx register
+  int num = myproc()->tf->ecx;
+  int res = 0; 
   cprintf("Kernel: create_palindrome() function is called\n");
-  return create_palindrome(num);
+  res = create_palindrome(num);
+  cprintf("Palindrome value for %d is %d\n", num,res);
+  return res;
 }
 
 // start of part 3 code
