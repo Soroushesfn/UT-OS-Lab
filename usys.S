@@ -31,7 +31,8 @@ SYSCALL(sleep)
 SYSCALL(uptime)
 SYSCALL(create_palindrome)
 SYSCALL(move_file)
-// start of part 3 code
 SYSCALL(get_most_invoked_syscall)
-// end of part 3 code
 SYSCALL(sort_syscalls)
+// start of part 4
+SYSCALL(list_all_processes)
+// end of part 4

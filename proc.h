@@ -57,9 +57,10 @@ struct proc {
   int killed;                  // If non-zero, have been killed
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
-  char name[16];               // Process name (debugging)
+  // changed the size of the char name array from 16 to 21
+  char name[25];               // Process name (debugging)
   // start of part 3 code
-// end of part 3 code
+  // end of part 3 code
   struct syscall_info syscalls_data[MAX_NUM_OF_SYSCALLS + 1];
   int syscall_cnt;
 };

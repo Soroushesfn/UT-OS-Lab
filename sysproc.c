@@ -101,9 +101,9 @@ sys_create_palindrome(void)
   return res;
 }
 
-// start of part 3 code
 extern struct proc* get_process_by_pid(int pid);
 int find_most_frequent_syscall(struct proc *p);
+int list_processes(void);
 
 int 
 sys_get_most_invoked_syscall(void)
@@ -124,10 +124,9 @@ sys_get_most_invoked_syscall(void)
   int max_calls = find_most_frequent_syscall(p);
   return max_calls;
 }
-// end of part 3 code
 
-
-int sys_sort_syscalls(void) {
+int 
+sys_sort_syscalls(void) {
   int pid;
 
   // Retrieve the pid argument from the kernel stack
@@ -138,3 +137,11 @@ int sys_sort_syscalls(void) {
   // Call the actual implementation in proc.c
   return sort_syscalls(pid);
 }
+
+// start of part 4
+int
+sys_list_all_processes(void) {
+  int stat = list_processes();
+  return stat;
+}
+// end of part 4

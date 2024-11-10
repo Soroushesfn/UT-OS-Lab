@@ -116,13 +116,6 @@ found:
   memset(p->context, 0, sizeof *p->context);
   p->context->eip = (uint)forkret;
 
-  // start of part 3 code
-  // initialize syscall array
-  for (int i = 0; i <= MAX_NUM_OF_SYSCALLS; i++)
-    // p->syscall_count[i] = 0;
-    p->syscalls_data[i].count = 0;
-  // end of part 3 code
-
   for (int i = 0; i < MAX_NUM_OF_SYSCALLS; i++) {
     p->syscalls_data[i].syscall_num = MAX_NUM_OF_SYSCALLS + 1;
     p->syscalls_data[i].count = 0;
@@ -593,14 +586,20 @@ int sort_syscalls(int pid) {
           }
         }
       }
-          
+
+      // check if any system calls exists
+      if (!p->syscall_cnt) {
+        cprintf("No system call exists in this process!\n");
+        return 0;
+      }
+
       // Print sorted system calls with names
       cprintf("Sorted system calls for process %d:\n", pid);
       for (int i = 0; i < p->syscall_cnt; i++) {
         int syscall_num = p->syscalls_data[i].syscall_num;
         char *syscall_name = syscall_names[syscall_num];
         if (syscall_name) {
-          cprintf("System call number: %d, name: %s ,count: %d\n", syscall_num, syscall_name, p->syscalls_data[i].count);
+          cprintf("System call number: %d, name: %s, count: %d\n", syscall_num, syscall_name, p->syscalls_data[i].count);
         } 
         else {
           cprintf("System call number: %d, name: unknown\n", syscall_num);
@@ -612,8 +611,6 @@ int sort_syscalls(int pid) {
   return -1;  // PID not found
 }
 
-
-// start of part 3 code
 struct proc* get_process_by_pid(int pid) {
     struct proc *p;
     // lock the process table
@@ -643,22 +640,45 @@ int find_most_frequent_syscall(struct proc *p) {
   }
 
   // find the maximum number of calls
-
   int max = p->syscalls_data[0].count;
-  int ind = 0;
   for (int i = 1; i <= MAX_NUM_OF_SYSCALLS; i++) {
-    cprintf("%d\n", p->syscalls_data[i].count);
     if (p->syscalls_data[i].count > max) {
-      cprintf("%d %s\n", p->syscalls_data[i].count, syscall_names[i]);
       max = p->syscalls_data[i].count;
-      ind = p->syscalls_data[i].syscall_num;
     }
   }
 
   // print the system calls with maximum number of calls
-  cprintf("Maximum number of system calls of process %d is %d\n", p->pid, max);
+  cprintf("Maximum number of system calls of process %d is: %d\n", p->pid, max);
   cprintf("System calls with the maximum number of calls:\n");
-  cprintf("%s\n", syscall_names[ind]);
-  return max;
+  int max_syscall = 0;
+  for (int i = 0; i <= MAX_NUM_OF_SYSCALLS; i++) {
+    if (p->syscalls_data[i].count == max) {
+      cprintf("- %s\n", syscall_names[p->syscalls_data[i].syscall_num]);
+      max_syscall = p->syscalls_data[i].syscall_num;
+    }
+  }
+  return max_syscall;
 }
-// end of part 3 code
+
+// start of part 4
+int list_processes() {
+  struct proc *p;
+  int proc_exists = 0;
+  acquire(&ptable.lock);
+    for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
+      if (p->state != UNUSED) {
+        cprintf("-> Process name: %s, id: %d, Number of System calls called: %d\n", p->name, p->pid, p->syscall_cnt);
+        proc_exists = 1;
+      }
+    }
+  release(&ptable.lock);
+
+    // check if any processes exists
+    if (proc_exists)
+      return 0;
+    else {
+      cprintf("No Processes exist!\n");
+      return -1;
+    }
+}
+// end of part 4

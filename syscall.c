@@ -105,10 +105,11 @@ extern int sys_write(void);
 extern int sys_uptime(void);
 extern int sys_create_palindrome(void);
 extern int sys_move_file(void);
-// start of part 3 code
 extern int sys_get_most_invoked_syscall(void);
-// end of part 3 code
 extern int sys_sort_syscalls(void);
+// start of part 4
+extern int sys_list_all_processes(void);
+// end of part 4
 
 // start of part 3 code
 // Add system call names
@@ -137,7 +138,8 @@ char *syscall_names[] = {
     [SYS_create_palindrome] "palindrome",
     [SYS_move_file] "move_file",
     [SYS_sort_syscalls] "sort_syscalls",
-    [SYS_get_most_invoked_syscall] "get_most_invoked_syscall"
+    [SYS_get_most_invoked_syscall] "get_most_invoked_syscall",
+    [SYS_list_all_processes] "list_all_processes"
 };
 // end of part 3 code
 
@@ -166,9 +168,10 @@ static int (*syscalls[])(void) = {
 [SYS_create_palindrome] sys_create_palindrome,
 [SYS_move_file] sys_move_file,
 [SYS_sort_syscalls] sys_sort_syscalls,
-// start of part 3 code
-[SYS_get_most_invoked_syscall] sys_get_most_invoked_syscall
-// end of part 3 code
+[SYS_get_most_invoked_syscall] sys_get_most_invoked_syscall,
+// start of part 4
+[SYS_list_all_processes] sys_list_all_processes
+// end of part 4
 };
 
 void
@@ -177,19 +180,19 @@ syscall(void)
   int num;
   struct proc *curproc = myproc();
   num = curproc->tf->eax;
-  int found_flag=0;
+  int found_flag = 0;
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     if (curproc->syscall_cnt < MAX_NUM_OF_SYSCALLS) {
-      for (int i = 0 ; i < MAX_NUM_OF_SYSCALLS; i++) {
+      for (int i = 0; i <  MAX_NUM_OF_SYSCALLS; i++) {
         if (curproc->syscalls_data[i].syscall_num == num) {
           curproc->syscalls_data[i].count++;
-          found_flag=1;
+          found_flag = 1;
           break;
         }
       }
       if (found_flag == 0) {
         for (int i = 0; i < MAX_NUM_OF_SYSCALLS; i++) {
-          if (curproc->syscalls_data[i].syscall_num == MAX_NUM_OF_SYSCALLS+1) {
+          if (curproc->syscalls_data[i].syscall_num == MAX_NUM_OF_SYSCALLS + 1) {
             curproc->syscalls_data[i].syscall_num = num;
             curproc->syscalls_data[i].count = 1;
             curproc->syscall_cnt++;

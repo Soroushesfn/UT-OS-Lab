@@ -187,6 +187,7 @@ UPROGS=\
 	_filemove\
 	_get_most_invoked_syscall\
 	_sort_syscalls\
+	_list_all_processes\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
@@ -259,6 +260,7 @@ EXTRA=\
 	printf.c umalloc.c\
 	palindrome.c\
 	sort_syscalls.c\
+	list_all_processes.c\
 	README dot-bochsrc *.pl toc.* runoff runoff1 runoff.list\
 	.gdbinit.tmpl gdbutil\
 
