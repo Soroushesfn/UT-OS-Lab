@@ -28,6 +28,9 @@ main(void)
       exit();
     }
     if(pid == 0){
+      // new code
+      change_scheduling_queue(getpid(), 1);
+      // end of new code
       exec("sh", argv);
       printf(1, "init: exec sh failed\n");
       exit();

@@ -1,6 +1,5 @@
-// start of part 3 code
+#define AGING_THRESHOLD 800
 #define MAX_NUM_OF_SYSCALLS 100
-// end of part 3 code
 
 // Per-CPU state
 struct cpu {
@@ -36,6 +35,26 @@ struct context {
   uint eip;
 };
 
+// new code
+enum schedqueue {UNSET, ROUND_ROBIN, SJF, FCFS};
+
+struct sjfinfo {
+  float burst_time;
+  float confidence;
+  int priority;
+  int arrival_time;
+  float executed_cycle;
+};
+
+
+struct schedinfo {
+  enum schedqueue queue;
+  int last_run; // The last time that the process was in running state
+  struct sjfinfo sjf;
+  int arrival_queue_time; // The time that the process goes into it's queue (for handling FCFS)
+};
+// end of new code
+
 enum procstate { UNUSED, EMBRYO, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 
 struct syscall_info {
@@ -59,10 +78,14 @@ struct proc {
   struct inode *cwd;           // Current directory
   // changed the size of the char name array from 16 to 21
   char name[25];               // Process name (debugging)
-  // start of part 3 code
-  // end of part 3 code
   struct syscall_info syscalls_data[MAX_NUM_OF_SYSCALLS + 1];
   int syscall_cnt;
+  // for changing the time quantum
+  int timer_count;
+  // new code
+  int creation_time; // Bedoone estefade felan!
+  struct schedinfo sched_info;
+  // end of new code
 };
 
 // Process memory is laid out contiguously, low addresses first:

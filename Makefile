@@ -188,6 +188,7 @@ UPROGS=\
 	_get_most_invoked_syscall\
 	_sort_syscalls\
 	_list_all_processes\
+	_test_p\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

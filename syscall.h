@@ -24,6 +24,8 @@
 #define SYS_move_file  23
 #define SYS_sort_syscalls 24
 #define SYS_get_most_invoked_syscall 25
-// start of part 4
 #define SYS_list_all_processes 26
-// end of part 4
+
+// new code
+#define SYS_change_scheduling_queue 27
+// end of new code

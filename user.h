@@ -27,9 +27,11 @@ void create_palindrome(void);
 int move_file(const char*, const char*);
 int get_most_invoked_syscall(int);
 int sort_syscalls(int);
-// start of part 4
 int list_all_processes(void);
-// end of part 4
+
+// new code
+int change_scheduling_queue(int, int);
+// end of new code
 
 // ulib.c
 int stat(const char*, struct stat*);

@@ -107,9 +107,11 @@ extern int sys_create_palindrome(void);
 extern int sys_move_file(void);
 extern int sys_get_most_invoked_syscall(void);
 extern int sys_sort_syscalls(void);
-// start of part 4
 extern int sys_list_all_processes(void);
-// end of part 4
+
+// new code
+extern int sys_change_scheduling_queue(void);
+// end of new code
 
 // start of part 3 code
 // Add system call names
@@ -169,9 +171,11 @@ static int (*syscalls[])(void) = {
 [SYS_move_file] sys_move_file,
 [SYS_sort_syscalls] sys_sort_syscalls,
 [SYS_get_most_invoked_syscall] sys_get_most_invoked_syscall,
-// start of part 4
-[SYS_list_all_processes] sys_list_all_processes
-// end of part 4
+[SYS_list_all_processes] sys_list_all_processes,
+
+// new code
+[SYS_change_scheduling_queue]   sys_change_scheduling_queue
+// end of new code
 };
 
 void

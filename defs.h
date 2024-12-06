@@ -127,6 +127,9 @@ void            wakeup(void*);
 void            yield(void);
 int             create_palindrome(int);
 int             list_all_processes(void);
+// new code
+int             change_queue(int, int);
+// end of new code
 
 
 // swtch.S
