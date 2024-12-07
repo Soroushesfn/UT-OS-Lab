@@ -1,7 +1,10 @@
-#define AGING_THRESHOLD 10
-// start of part 3 code
+#define AGING_THRESHOLD 50
 #define MAX_NUM_OF_SYSCALLS 100
-// end of part 3 code
+#define NUM_OF_QUEUES 3
+// time slice limits
+#define MAX_RR_TICKS 30
+#define MAX_SJF_TICKS 20
+#define MAX_FCFS_TICKS 10
 
 // Per-CPU state
 struct cpu {
@@ -13,6 +16,11 @@ struct cpu {
   int ncli;                    // Depth of pushcli nesting.
   int intena;                  // Were interrupts enabled before pushcli?
   struct proc *proc;           // The process running on this cpu or null
+
+  // new variable to store time slice
+  short time_slices[NUM_OF_QUEUES];
+  // current queue
+  short current_queue;
 };
 
 extern struct cpu cpus[NCPU];

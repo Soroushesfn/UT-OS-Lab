@@ -39,12 +39,12 @@ idtinit(void)
 }
 
 // new function
-int get_running_pid() {
+int report_running_pid() {
   acquire(&ptable.lock);
   struct proc *p;
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
     if (p->state == RUNNING) {
-      cprintf("Running: Pid %d, Name: %s\n", p->pid, p->name);
+      cprintf("Running: Pid %d, Name: %s in Queue: %d\n", p->pid, p->name, p->sched_info.queue);
       release(&ptable.lock);
       return p->pid;
     }
@@ -67,6 +67,41 @@ void add_procs_cycle_count() {
   release(&ptable.lock);
 }
 // end of function
+
+// function to determine queue
+void handle_queue() {
+  struct cpu *c = mycpu();
+
+  // round robin queue
+  if (c->current_queue == ROUND_ROBIN) {
+    c->time_slices[ROUND_ROBIN - 1]++;
+    // check if slicing is needed
+    if (c->time_slices[ROUND_ROBIN - 1] >= MAX_RR_TICKS) {
+      c->time_slices[ROUND_ROBIN - 1] = 0;
+      c->current_queue = SJF;
+    }
+  }
+
+  // SJF
+  if (c->current_queue == SJF) {
+    c->time_slices[SJF - 1]++;
+    // check if slicing is needed
+    if (c->time_slices[SJF - 1] >= MAX_SJF_TICKS) {
+      c->time_slices[SJF - 1] = 0;
+      c->current_queue = FCFS;
+    }
+  }
+
+  // FCFS
+  if (c->current_queue == FCFS) {
+    c->time_slices[FCFS - 1]++;
+    // check if slicing is needed
+    if (c->time_slices[FCFS - 1] >= MAX_FCFS_TICKS) {
+      c->time_slices[FCFS - 1] = 0;
+      c->current_queue = ROUND_ROBIN;
+    }
+  }
+}
 
 //PAGEBREAK: 41
 void
@@ -95,12 +130,16 @@ trap(struct trapframe *tf)
       // add an aging slice to the processes
       add_procs_cycle_count();
       
+      // apply aging
       ageprocs();
 
-      // get running pid
-      get_running_pid();
+      // apply time-slicing
+      handle_queue();
 
+      // report running pid
+      report_running_pid();
     }
+
     lapiceoi();
     break;
   case T_IRQ0 + IRQ_IDE:

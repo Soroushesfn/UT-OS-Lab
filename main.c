@@ -20,6 +20,11 @@ main(void)
   kinit1(end, P2V(4*1024*1024)); // phys page allocator
   kvmalloc();      // kernel page table
   mpinit();        // detect other processors
+  for (int i = 0; i < ncpu; i++) {
+        cpus[i].current_queue = ROUND_ROBIN; // Initialize your variable for all CPUs
+        for (int j = 0; j < NUM_OF_QUEUES; j++)
+          cpus[i].time_slices[j] = 0;
+  }
   lapicinit();     // interrupt controller
   seginit();       // segment descriptors
   picinit();       // disable pic
