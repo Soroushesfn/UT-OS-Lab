@@ -121,17 +121,11 @@ found:
     p->syscalls_data[i].count = 0;
   }
   p->syscall_cnt = 0;
-  p->timer_count = 0; //Khodemoon!
+  p->timer_count = 0;
 
-  // p->sched_info.bjf.arrival_time = ticks;
-  // p->sched_info.queue = UNSET;
-  // p->sched_info.bjf.priority = 3;
-  // p->sched_info.bjf.priority_ratio = 1;
-  // p->sched_info.bjf.arrival_time_ratio = 1;
-  // p->sched_info.bjf.executed_cycle = 0;
-  // p->sched_info.bjf.executed_cycle_ratio = 1;
-  // p->sched_info.bjf.process_size = p->sz;
-  // p->sched_info.bjf.process_size_ratio = 1;
+  // initialize aging proc
+  p->aging_slice = 0;
+
   p->sched_info.queue = UNSET;
   p->sched_info.sjf.arrival_time = ticks;
   p->sched_info.sjf.executed_cycle = 0;
@@ -246,7 +240,8 @@ fork(void)
 
   acquire(&tickslock);
   np->creation_time = ticks;
-  np->sched_info.last_run = ticks;
+  // np->sched_info.last_run = ticks;
+  np->sched_info.age_slice = 0;
   np->sched_info.sjf.arrival_time = ticks;
   release(&tickslock);
 
@@ -478,7 +473,8 @@ scheduler(void)
     switchuvm(p);
     p->state = RUNNING;
 
-    p->sched_info.last_run = ticks;
+    // p->sched_info.last_run = ticks;
+    p->sched_info.age_slice = 0;
     p->sched_info.sjf.executed_cycle += 0.1f;
 
     swtch(&(c->scheduler), p->context);
@@ -839,7 +835,7 @@ change_queue(int pid, int new_queue) {
 }
 
 void
-ageprocs(int os_ticks)
+ageprocs()
 {
   struct proc *p;
   acquire(&ptable.lock);
@@ -847,18 +843,25 @@ ageprocs(int os_ticks)
   {
     if (p->state == RUNNABLE && p->sched_info.queue != ROUND_ROBIN)
     {
-      if (os_ticks - p->sched_info.last_run > AGING_THRESHOLD) 
+      if (p->sched_info.age_slice > AGING_THRESHOLD) 
       {
+        // for test
         if (p->sched_info.queue == FCFS) {
             release(&ptable.lock);
+            cprintf("Pid %d Changed from FCFS to SJF\n", p->pid);
+            // release(&ptable.lock);
             change_queue(p->pid, SJF);
-            p->sched_info.last_run = ticks; // Updating the last run after changing the queue
+            // p->sched_info.last_run = ticks; // Updating the last run after changing the queue
+            p->sched_info.age_slice = 0;
             acquire(&ptable.lock);
         }
-        else {
+        else if (p->sched_info.queue == SJF) {
           release(&ptable.lock);
+          cprintf("Pid %d Changed from SJF to ROUNDROBIN\n", p->pid);
+          // release(&ptable.lock);
           change_queue(p->pid, ROUND_ROBIN);
-          p->sched_info.last_run = ticks; // Updating the last run after changing the queue
+          // p->sched_info.last_run = ticks; // Updating the last run after changing the queue
+          p->sched_info.age_slice = 0;
           acquire(&ptable.lock);
 
         }

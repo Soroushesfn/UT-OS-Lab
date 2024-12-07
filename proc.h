@@ -1,4 +1,4 @@
-#define AGING_THRESHOLD 800
+#define AGING_THRESHOLD 10
 // start of part 3 code
 #define MAX_NUM_OF_SYSCALLS 100
 // end of part 3 code
@@ -51,6 +51,7 @@ struct sjfinfo {
 struct schedinfo {
   enum schedqueue queue;
   int last_run; // The last time that the process was in running state
+  int age_slice;
   struct sjfinfo sjf;
   int arrival_queue_time; // The time that the process goes into it's queue (for handling FCFS)
 };
@@ -82,9 +83,11 @@ struct proc {
   // end of part 3 code
   struct syscall_info syscalls_data[MAX_NUM_OF_SYSCALLS + 1];
   int syscall_cnt;
-  int timer_count; //Khodemoon!
+  int timer_count;
   int creation_time; // Bedoone estefade felan!
   struct schedinfo sched_info;
+  // new aging slice code
+  int aging_slice;
 };
 
 // Process memory is laid out contiguously, low addresses first:

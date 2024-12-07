@@ -132,7 +132,7 @@ int             list_all_processes(void);
 int             change_queue(int, int);
 void            print_processes_info(void);
 int             set_sjf_params(int, int, int);
-void            ageprocs(int);
+void            ageprocs();
 
 
 // swtch.S

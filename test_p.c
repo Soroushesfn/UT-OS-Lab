@@ -8,17 +8,20 @@ int main()
         int pid = fork();
         if (pid == 0)
         {
-        for (int j = 0; j < 1000; ++j)
+        for (int j = 0; j < 100; ++j)
         {
-            for (long k = 0; k < 1000; ++k)
+            for (long k = 0; k < 100; ++k)
             {
-                getpid(); 
+                // printf(1, "At test, Pid: %d\n", getpid()); 
+                getpid();
             }
         }
             exit();
         }
+        else {
+            printf(1, "## Pid %d created! ##\n", i + 1);
+        }
     }
-    // print_processes_info();
     for (int i = 0; i < 5; i++)
         wait();
     exit();

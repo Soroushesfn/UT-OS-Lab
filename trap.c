@@ -8,6 +8,12 @@
 #include "traps.h"
 #include "spinlock.h"
 
+// declare ptable
+extern struct {
+    struct spinlock lock;
+    struct proc proc[NPROC];
+} ptable;
+
 // Interrupt descriptor table (shared by all CPUs).
 struct gatedesc idt[256];
 extern uint vectors[];  // in vectors.S: array of 256 entry pointers
@@ -32,6 +38,36 @@ idtinit(void)
   lidt(idt, sizeof(idt));
 }
 
+// new function
+int get_running_pid() {
+  acquire(&ptable.lock);
+  struct proc *p;
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
+    if (p->state == RUNNING) {
+      cprintf("Running: Pid %d, Name: %s\n", p->pid, p->name);
+      release(&ptable.lock);
+      return p->pid;
+    }
+  }
+  release(&ptable.lock);
+  return -1;
+}
+// end of new function
+
+// new function
+void add_procs_cycle_count() {
+  acquire(&ptable.lock);
+  struct proc *p;
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
+    if (p->state == RUNNABLE && p->sched_info.queue != ROUND_ROBIN) {
+      p->sched_info.age_slice++;
+      cprintf("Pid %d with cycle count: %d in Queue: %d\n", p->pid, p->sched_info.age_slice, p->sched_info.queue);
+    }
+  }
+  release(&ptable.lock);
+}
+// end of function
+
 //PAGEBREAK: 41
 void
 trap(struct trapframe *tf)
@@ -46,18 +82,24 @@ trap(struct trapframe *tf)
     return;
   }
 
-  int osTick;
+  // int osTick;
   switch(tf->trapno){
   case T_IRQ0 + IRQ_TIMER:
     if(cpuid() == 0){
       acquire(&tickslock);
       ticks++;
-      osTick = ticks;
-      // cprintf("%d%s",ticks,"\n");
-      // cprintf("FUck OS\n");
+      // osTick = ticks;
       wakeup(&ticks);
       release(&tickslock);
-      ageprocs(osTick);
+      
+      // add an aging slice to the processes
+      add_procs_cycle_count();
+      
+      ageprocs();
+
+      // get running pid
+      get_running_pid();
+
     }
     lapiceoi();
     break;
@@ -108,18 +150,18 @@ trap(struct trapframe *tf)
   // Force process to give up CPU on clock tick.
   // If interrupts were on while locks held, would need to check nlock.
   if(myproc() && myproc()->state == RUNNING &&
-     tf->trapno == T_IRQ0+IRQ_TIMER)
-    {
-    yield();
-    // Khodemoon!
-    // if(myproc()->timer_count == 4){
-    //   cprintf("Balaye yield");
-    //   myproc()->timer_count = 0;
-    //   yield();
-    // }
-    // else{
-    //   myproc()->timer_count += 1;
-    // }
+     tf->trapno == T_IRQ0+IRQ_TIMER && myproc()->sched_info.queue == ROUND_ROBIN) {
+    
+    // for test and debug
+    cprintf("Pid: %d, Timer count: %d, Queue: %d\n", myproc()->pid, myproc()->timer_count, myproc()->sched_info.queue);
+
+    if(myproc()->timer_count == 4){
+      myproc()->timer_count = 0;
+      yield();
+    }
+    else{
+      myproc()->timer_count += 1;
+    }
   }
   // Check if the process has been killed since we yielded
   if(myproc() && myproc()->killed && (tf->cs&3) == DPL_USER)
