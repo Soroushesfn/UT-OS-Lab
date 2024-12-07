@@ -156,3 +156,22 @@ sys_change_scheduling_queue(void)
   return change_queue(pid, queue_number);
 }
 // end of new code
+
+// sina new code
+void sys_print_processes_info(void) {
+  print_processes_info();
+}
+
+int
+sys_set_sjf_params(void)
+{
+  int pid, burst_time, confidence;
+  if(argint(0, &pid) < 0 ||
+     argint(1, &burst_time) < 0 ||
+     argint(2, &confidence) < 0){
+    return -1;
+  }
+
+  return set_sjf_params(pid, burst_time, confidence);
+}
+// end of sina new code

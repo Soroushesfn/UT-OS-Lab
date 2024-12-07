@@ -38,3 +38,8 @@ SYSCALL(list_all_processes)
 // new code
 SYSCALL(change_scheduling_queue)
 // end of new code
+
+// sina new code
+SYSCALL (set_sjf_params)
+SYSCALL (print_processes_info)
+// end of sina new code

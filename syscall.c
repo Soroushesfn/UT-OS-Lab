@@ -113,6 +113,11 @@ extern int sys_list_all_processes(void);
 extern int sys_change_scheduling_queue(void);
 // end of new code
 
+// sina new code
+extern int sys_print_processes_info(void);
+extern int sys_set_sjf_params(void);
+// end of sina new code
+
 // start of part 3 code
 // Add system call names
 char *syscall_names[] = {
@@ -174,8 +179,13 @@ static int (*syscalls[])(void) = {
 [SYS_list_all_processes] sys_list_all_processes,
 
 // new code
-[SYS_change_scheduling_queue]   sys_change_scheduling_queue
+[SYS_change_scheduling_queue]   sys_change_scheduling_queue,
 // end of new code
+
+// sina new code
+[SYS_print_processes_info] sys_print_processes_info,
+[SYS_set_sjf_params] sys_set_sjf_params
+// end of sina new code
 };
 
 void

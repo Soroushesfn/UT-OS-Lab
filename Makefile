@@ -189,6 +189,7 @@ UPROGS=\
 	_sort_syscalls\
 	_list_all_processes\
 	_test_p\
+	_sched_sys\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
@@ -260,6 +261,7 @@ EXTRA=\
 	ln.c ls.c mkdir.c rm.c stressfs.c usertests.c wc.c zombie.c filemove.c get_most_invoked_syscall.c\
 	printf.c umalloc.c\
 	palindrome.c\
+	test_p.c\ sched_sys.c\
 	sort_syscalls.c\
 	list_all_processes.c\
 	README dot-bochsrc *.pl toc.* runoff runoff1 runoff.list\

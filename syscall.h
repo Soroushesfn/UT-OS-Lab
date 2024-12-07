@@ -29,3 +29,8 @@
 // new code
 #define SYS_change_scheduling_queue 27
 // end of new code
+
+// sina new code
+#define SYS_print_processes_info 28
+#define SYS_set_sjf_params 29
+// end of sina new code

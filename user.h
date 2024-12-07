@@ -33,6 +33,11 @@ int list_all_processes(void);
 int change_scheduling_queue(int, int);
 // end of new code
 
+// sina new code
+int set_sjf_params(int,int,int);
+void print_processes_info(void);
+// end of sina new code
+
 // ulib.c
 int stat(const char*, struct stat*);
 char* strcpy(char*, const char*);

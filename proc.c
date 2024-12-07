@@ -171,8 +171,10 @@ userinit(void)
   acquire(&ptable.lock);
 
   p->state = RUNNABLE;
-
   release(&ptable.lock);
+  // sina new code
+  change_queue(p->pid, UNSET);
+  // end of sina new code
 }
 
 // Grow current process's memory by n bytes.
@@ -838,6 +840,112 @@ change_queue(int pid, int new_queue) {
 }
 // end of new code
 
-// new code
-// aging to be added
-// end of new code
+// sina new code
+void
+ageprocs(int os_ticks)
+{
+  struct proc *p;
+  acquire(&ptable.lock);
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+  {
+    if (p->state == RUNNABLE && p->sched_info.queue != ROUND_ROBIN)
+    {
+      if (os_ticks - p->sched_info.last_run > AGING_THRESHOLD) 
+      {
+        if (p->sched_info.queue == FCFS) {
+            release(&ptable.lock);
+            change_queue(p->pid, SJF);
+            p->sched_info.last_run = ticks; // Updating the last run after changing the queue
+            acquire(&ptable.lock);
+        }
+        else {
+          release(&ptable.lock);
+          change_queue(p->pid, ROUND_ROBIN);
+          p->sched_info.last_run = ticks; // Updating the last run after changing the queue
+          acquire(&ptable.lock);
+
+        }
+      }
+    }
+  }
+  release(&ptable.lock);
+}
+
+int set_sjf_params(int pid, int burstTime, int confidence)
+{
+  struct proc *p;
+
+  acquire(&ptable.lock);
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+  {
+    if (p->pid == pid)
+    {
+      p->sched_info.sjf.burst_time = burstTime;
+      p->sched_info.sjf.confidence = confidence;
+      release(&ptable.lock);
+      return 0;
+    }
+  }
+  release(&ptable.lock);
+  return -1;
+}
+
+void print_processes_info()
+{
+
+  static char *states[] = {
+      [UNUSED] "UNUSED",
+      [EMBRYO] "EMBRYO",
+      [SLEEPING] "SLEEPING",
+      [RUNNABLE] "RUNNABLE",
+      [RUNNING] "RUNNING",
+      [ZOMBIE] "ZOMBIE"};
+
+  static int columns[] = {16, 8, 9, 8, 8, 8, 9, 8, 8, 8};
+  cprintf("Process_Name    PID     State    Queue   Cycle   Arrival  Priority  wait_time  burst_time  conf\n"
+          "------------------------------------------------------------------------------------------------------\n");
+
+  struct proc *p;
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+  {
+    if (p->state == UNUSED)
+      continue;
+
+    const char *state;
+    if (p->state >= 0 && p->state < NELEM(states) && states[p->state])
+      state = states[p->state];
+    else
+      state = "???";
+
+    cprintf("%s", p->name);
+    printspaces(columns[0] - strlen(p->name));
+
+    cprintf("%d", p->pid);
+    printspaces(columns[1] - count_digits(p->pid));
+
+    cprintf("%s", state);
+    printspaces(columns[2] - strlen(state));
+
+    cprintf("%d", p->sched_info.queue);
+    printspaces(columns[3] - count_digits(p->sched_info.queue));
+
+    cprintf("%d", (int)p->sched_info.sjf.executed_cycle);
+    printspaces(columns[4] - count_digits((int)p->sched_info.sjf.executed_cycle));
+
+    cprintf("%d", p->sched_info.sjf.arrival_time);
+    printspaces(columns[5] - count_digits(p->sched_info.sjf.arrival_time));
+
+    cprintf("%d", p->sched_info.sjf.priority);
+    printspaces(columns[6] - count_digits(p->sched_info.sjf.priority));
+
+    cprintf("%d", (int)(ticks - p->sched_info.last_run));
+    printspaces(columns[7] - count_digits((int)(ticks - p->sched_info.last_run)));
+
+    cprintf("%d", (int)p->sched_info.sjf.burst_time);
+    printspaces(columns[8] - count_digits((int)p->sched_info.sjf.burst_time));
+
+    cprintf("%d", (int)p->sched_info.sjf.confidence);
+    cprintf("\n");
+  }
+}
+// end of sina new code

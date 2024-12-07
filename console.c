@@ -790,3 +790,21 @@ consoleinit(void)
 
   ioapicenable(IRQ_KBD, 0);
 }
+
+// sina new code
+void
+printspaces(int count)
+{
+  for(int i = 0; i < count; ++i)
+    cprintf(" ");
+}
+
+int count_digits(int n) {
+  int count = 0;
+  while(n!= 0) {
+    n/=10;
+    ++count;
+  }
+  return count;
+}
+// end of sina new code
