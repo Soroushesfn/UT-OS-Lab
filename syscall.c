@@ -107,16 +107,13 @@ extern int sys_create_palindrome(void);
 extern int sys_move_file(void);
 extern int sys_get_most_invoked_syscall(void);
 extern int sys_sort_syscalls(void);
+// start of part 4
 extern int sys_list_all_processes(void);
+// end of part 4
 
-// new code
 extern int sys_change_scheduling_queue(void);
-// end of new code
-
-// sina new code
 extern int sys_print_processes_info(void);
 extern int sys_set_sjf_params(void);
-// end of sina new code
 
 // start of part 3 code
 // Add system call names
@@ -146,7 +143,7 @@ char *syscall_names[] = {
     [SYS_move_file] "move_file",
     [SYS_sort_syscalls] "sort_syscalls",
     [SYS_get_most_invoked_syscall] "get_most_invoked_syscall",
-    [SYS_list_all_processes] "list_all_processes"
+    [SYS_list_all_processes] "list_all_processes",
 };
 // end of part 3 code
 
@@ -176,16 +173,12 @@ static int (*syscalls[])(void) = {
 [SYS_move_file] sys_move_file,
 [SYS_sort_syscalls] sys_sort_syscalls,
 [SYS_get_most_invoked_syscall] sys_get_most_invoked_syscall,
+// start of part 4
 [SYS_list_all_processes] sys_list_all_processes,
-
-// new code
+// end of part 4
 [SYS_change_scheduling_queue]   sys_change_scheduling_queue,
-// end of new code
-
-// sina new code
 [SYS_print_processes_info] sys_print_processes_info,
 [SYS_set_sjf_params] sys_set_sjf_params
-// end of sina new code
 };
 
 void

@@ -1,11 +1,9 @@
 #include "types.h"
 #include "user.h"
 
-#define NUM_FORKS 5
-
 int main()
 {
-    for (int i = 0; i < NUM_FORKS; ++i)
+    for (int i = 0; i < 5; ++i)
     {
         int pid = fork();
         if (pid == 0)
@@ -20,6 +18,7 @@ int main()
             exit();
         }
     }
+    // print_processes_info();
     for (int i = 0; i < 5; i++)
         wait();
     exit();

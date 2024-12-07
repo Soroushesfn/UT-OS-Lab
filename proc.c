@@ -116,23 +116,28 @@ found:
   memset(p->context, 0, sizeof *p->context);
   p->context->eip = (uint)forkret;
 
-  // set timer_count to zero
-  p->timer_count = 0;
-
   for (int i = 0; i < MAX_NUM_OF_SYSCALLS; i++) {
     p->syscalls_data[i].syscall_num = MAX_NUM_OF_SYSCALLS + 1;
     p->syscalls_data[i].count = 0;
   }
   p->syscall_cnt = 0;
+  p->timer_count = 0; //Khodemoon!
 
-  // new code
+  // p->sched_info.bjf.arrival_time = ticks;
+  // p->sched_info.queue = UNSET;
+  // p->sched_info.bjf.priority = 3;
+  // p->sched_info.bjf.priority_ratio = 1;
+  // p->sched_info.bjf.arrival_time_ratio = 1;
+  // p->sched_info.bjf.executed_cycle = 0;
+  // p->sched_info.bjf.executed_cycle_ratio = 1;
+  // p->sched_info.bjf.process_size = p->sz;
+  // p->sched_info.bjf.process_size_ratio = 1;
   p->sched_info.queue = UNSET;
   p->sched_info.sjf.arrival_time = ticks;
   p->sched_info.sjf.executed_cycle = 0;
   p->sched_info.sjf.confidence = 50;
   p->sched_info.sjf.burst_time = 2;
   p->sched_info.sjf.priority = 0;
-  // end of new code
 
   return p;
 }
@@ -171,10 +176,9 @@ userinit(void)
   acquire(&ptable.lock);
 
   p->state = RUNNABLE;
+
   release(&ptable.lock);
-  // sina new code
   change_queue(p->pid, UNSET);
-  // end of sina new code
 }
 
 // Grow current process's memory by n bytes.
@@ -240,7 +244,6 @@ fork(void)
 
   np->state = RUNNABLE;
 
-  // new code
   acquire(&tickslock);
   np->creation_time = ticks;
   np->sched_info.last_run = ticks;
@@ -249,7 +252,6 @@ fork(void)
 
   release(&ptable.lock);
   change_queue(np->pid, UNSET);
-  // end of new code
 
   return pid;
 }
@@ -344,7 +346,6 @@ wait(void)
   }
 }
 
-// new code
 struct proc *
 fcfs(void)
 {
@@ -382,12 +383,13 @@ roundrobin(struct proc *lastScheduled)
   }
 }
 
+
 int rand_confidence() {
     int seed = ticks * 12345; 
     seed ^= (seed << 13);
     seed ^= (seed >> 17);
     seed ^= (seed << 5);
-    return seed & 0x7fffffff;  // Ensure positive value
+    return seed & 0x7fffffff; 
 }
 
 struct proc *
@@ -432,8 +434,6 @@ shortestJobFirstQueue(void)
 
   return bjf_procs[count - 1];
 }
-// end of new code
-
 //PAGEBREAK: 42
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
@@ -811,7 +811,6 @@ int list_processes() {
 }
 // end of part 4
 
-// new code
 int
 change_queue(int pid, int new_queue) {
   struct proc *p;
@@ -838,9 +837,7 @@ change_queue(int pid, int new_queue) {
   release(&ptable.lock);
   return old_queue;
 }
-// end of new code
 
-// sina new code
 void
 ageprocs(int os_ticks)
 {
@@ -902,6 +899,7 @@ void print_processes_info()
       [ZOMBIE] "ZOMBIE"};
 
   static int columns[] = {16, 8, 9, 8, 8, 8, 9, 8, 8, 8};
+
   cprintf("Process_Name    PID     State    Queue   Cycle   Arrival  Priority  wait_time  burst_time  conf\n"
           "------------------------------------------------------------------------------------------------------\n");
 
@@ -948,4 +946,3 @@ void print_processes_info()
     cprintf("\n");
   }
 }
-// end of sina new code

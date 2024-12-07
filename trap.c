@@ -46,20 +46,18 @@ trap(struct trapframe *tf)
     return;
   }
 
-  // sina new code
   int osTick;
-  // end of sina new code
   switch(tf->trapno){
   case T_IRQ0 + IRQ_TIMER:
     if(cpuid() == 0){
       acquire(&tickslock);
       ticks++;
-      // sina new code
       osTick = ticks;
+      // cprintf("%d%s",ticks,"\n");
+      // cprintf("FUck OS\n");
       wakeup(&ticks);
       release(&tickslock);
       ageprocs(osTick);
-      // end of sina new code
     }
     lapiceoi();
     break;
@@ -109,27 +107,20 @@ trap(struct trapframe *tf)
 
   // Force process to give up CPU on clock tick.
   // If interrupts were on while locks held, would need to check nlock.
-  // if(myproc() && myproc()->state == RUNNING &&
-  //   tf->trapno == T_IRQ0 + IRQ_TIMER) {
-
-  // sina new code
-  // to be potentially changed
   if(myproc() && myproc()->state == RUNNING &&
-    tf->trapno == T_IRQ0 + IRQ_TIMER && myproc()->sched_info.queue == ROUND_ROBIN) {
-  // end of sina new code
-
-    // for test and debug
-    // cprintf("Pid: %d, Tick num: %d, Timer Count: %d\n", myproc()->pid, ticks, myproc()->timer_count);
-    
-    if (myproc()->timer_count == 4) {
-        myproc()->timer_count = 0;
-        yield();
-    }
-    else {
-      myproc()->timer_count++;
-    }
+     tf->trapno == T_IRQ0+IRQ_TIMER)
+    {
+    yield();
+    // Khodemoon!
+    // if(myproc()->timer_count == 4){
+    //   cprintf("Balaye yield");
+    //   myproc()->timer_count = 0;
+    //   yield();
+    // }
+    // else{
+    //   myproc()->timer_count += 1;
+    // }
   }
-
   // Check if the process has been killed since we yielded
   if(myproc() && myproc()->killed && (tf->cs&3) == DPL_USER)
     exit();

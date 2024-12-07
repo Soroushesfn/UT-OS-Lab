@@ -138,13 +138,14 @@ sys_sort_syscalls(void) {
   return sort_syscalls(pid);
 }
 
+// start of part 4
 int
 sys_list_all_processes(void) {
   int stat = list_processes();
   return stat;
 }
+// end of part 4
 
-// new code
 int
 sys_change_scheduling_queue(void)
 {
@@ -155,9 +156,7 @@ sys_change_scheduling_queue(void)
     return -1;
   return change_queue(pid, queue_number);
 }
-// end of new code
 
-// sina new code
 void sys_print_processes_info(void) {
   print_processes_info();
 }
@@ -174,4 +173,3 @@ sys_set_sjf_params(void)
 
   return set_sjf_params(pid, burst_time, confidence);
 }
-// end of sina new code

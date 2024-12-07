@@ -791,7 +791,6 @@ consoleinit(void)
   ioapicenable(IRQ_KBD, 0);
 }
 
-// sina new code
 void
 printspaces(int count)
 {
@@ -807,4 +806,3 @@ int count_digits(int n) {
   }
   return count;
 }
-// end of sina new code

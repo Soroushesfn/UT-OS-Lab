@@ -27,7 +27,7 @@ OBJS = \
 	uart.o\
 	vectors.o\
 	vm.o\
-
+	
 # Cross-compiling (e.g., on Mac OS X)
 # TOOLPREFIX = i386-jos-elf
 
@@ -188,8 +188,8 @@ UPROGS=\
 	_get_most_invoked_syscall\
 	_sort_syscalls\
 	_list_all_processes\
-	_test_p\
 	_sched_sys\
+	_test_p\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
@@ -261,9 +261,10 @@ EXTRA=\
 	ln.c ls.c mkdir.c rm.c stressfs.c usertests.c wc.c zombie.c filemove.c get_most_invoked_syscall.c\
 	printf.c umalloc.c\
 	palindrome.c\
-	test_p.c\ sched_sys.c\
 	sort_syscalls.c\
 	list_all_processes.c\
+	sched_sys.c\
+	test_p.c\
 	README dot-bochsrc *.pl toc.* runoff runoff1 runoff.list\
 	.gdbinit.tmpl gdbutil\
 

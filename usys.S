@@ -33,13 +33,10 @@ SYSCALL(create_palindrome)
 SYSCALL(move_file)
 SYSCALL(get_most_invoked_syscall)
 SYSCALL(sort_syscalls)
+// start of part 4
 SYSCALL(list_all_processes)
+// end of part 4
 
-// new code
 SYSCALL(change_scheduling_queue)
-// end of new code
-
-// sina new code
 SYSCALL (set_sjf_params)
 SYSCALL (print_processes_info)
-// end of sina new code

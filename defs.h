@@ -21,11 +21,8 @@ void            consoleinit(void);
 void            cprintf(char*, ...);
 void            consoleintr(int(*)(void));
 void            panic(char*) __attribute__((noreturn));
-
-// sina new code
 void            printspaces(int count);
 int             count_digits(int n);
-// end of sina new code
 
 // exec.c
 int             exec(char*, char**);
@@ -132,15 +129,11 @@ void            wakeup(void*);
 void            yield(void);
 int             create_palindrome(int);
 int             list_all_processes(void);
-// new code
 int             change_queue(int, int);
-// end of new code
-
-// sina new code
 void            print_processes_info(void);
 int             set_sjf_params(int, int, int);
 void            ageprocs(int);
-// end of sina new code
+
 
 // swtch.S
 void            swtch(struct context**, struct context*);
