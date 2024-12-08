@@ -1,4 +1,4 @@
-#define AGING_THRESHOLD 10
+#define AGING_THRESHOLD 80
 #define MAX_NUM_OF_SYSCALLS 100
 #define NUM_OF_QUEUES 3
 // time slice limits

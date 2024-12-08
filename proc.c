@@ -458,6 +458,7 @@ struct proc* get_next_process(struct proc **last_scheduled_RR_ptr, struct cpu* c
     else {
       c->time_slices[ROUND_ROBIN - 1] = 0;
       c->current_queue = SJF;
+      cprintf("IN SCHEDULER: Queue changed from RR to SJF!\n");
     }
   }
 
@@ -467,6 +468,7 @@ struct proc* get_next_process(struct proc **last_scheduled_RR_ptr, struct cpu* c
     if (!p) {
       c->time_slices[SJF - 1] = 0;
       c->current_queue = FCFS;
+      cprintf("IN SCHEDULER: Queue changed from SJF to FCFS!\n");
     }
   }
   
@@ -476,6 +478,7 @@ struct proc* get_next_process(struct proc **last_scheduled_RR_ptr, struct cpu* c
     if (!p) {
       c->time_slices[FCFS - 1] = 0;
       c->current_queue = ROUND_ROBIN;
+      cprintf("IN SCHEDULER: Queue changed from FCFS to RR!\n");
     }
   }
   return p;

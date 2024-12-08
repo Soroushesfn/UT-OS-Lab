@@ -78,6 +78,12 @@ void handle_queue() {
     if (c->time_slices[ROUND_ROBIN - 1] >= MAX_RR_TICKS) {
       c->time_slices[ROUND_ROBIN - 1] = 0;
       c->current_queue = SJF;
+      if (myproc() && myproc()->state == RUNNING) {
+        // yield the current process
+        yield();
+        cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
+      }
+      cprintf("####### Time Slicing: Changed queue from RR to SJF! ###############\n");
     }
   }
   // SJF
@@ -87,6 +93,12 @@ void handle_queue() {
     if (c->time_slices[SJF - 1] >= MAX_SJF_TICKS) {
       c->time_slices[SJF - 1] = 0;
       c->current_queue = FCFS;
+      if (myproc() && myproc()->state == RUNNING) {
+        // yield the current process
+        yield();
+        cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
+      }
+      cprintf("####### Time Slicing: Changed queue from SJF to FCFS! ###############\n");
     }
   }
 
@@ -97,6 +109,12 @@ void handle_queue() {
     if (c->time_slices[FCFS - 1] >= MAX_FCFS_TICKS) {
       c->time_slices[FCFS - 1] = 0;
       c->current_queue = ROUND_ROBIN;
+      if (myproc() && myproc()->state == RUNNING) {
+        // yield the current process
+        yield();
+        cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
+      }
+      cprintf("####### Time Slicing: Changed queue from FCFS to RR! ###############\n");
     }
   }
 }
@@ -121,6 +139,7 @@ trap(struct trapframe *tf)
     if(cpuid() == 0){
       acquire(&tickslock);
       ticks++;
+      cprintf("*&*&*&*&*&*&* TICK JUST TOGGLED! Tick Val: %d\n", ticks);
       // osTick = ticks;
       wakeup(&ticks);
       release(&tickslock);
@@ -132,7 +151,7 @@ trap(struct trapframe *tf)
       ageprocs();
 
       // apply time-slicing
-      // handle_queue();
+      handle_queue();
 
       // report running pid
       report_running_pid();
