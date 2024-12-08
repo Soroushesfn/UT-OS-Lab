@@ -44,7 +44,7 @@ idtinit(void)
 //   struct proc *p;
 //   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
 //     if (p->state == RUNNING) {
-//       cprintf("Running: Pid %d, Name: %s in Queue: %d\n", p->pid, p->name, p->sched_info.queue);
+//       cprintf("Running: Pid %d, Name: %s in Queue: %d\n", p->pid, p->name, p->schedule_data.queue);
 //       release(&ptable.lock);
 //       return p->pid;
 //     }
@@ -59,9 +59,9 @@ void add_procs_cycle_count() {
   acquire(&ptable.lock);
   struct proc *p;
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
-    if (p->state == RUNNABLE && p->sched_info.queue != ROUNDROBIN) {
-      p->sched_info.age_slice++;
-      // cprintf("Pid %d with cycle count: %d in Queue: %d\n", p->pid, p->sched_info.age_slice, p->sched_info.queue);
+    if (p->state == RUNNABLE && p->schedule_data.queue != ROUNDROBIN) {
+      p->schedule_data.age_slice++;
+      // cprintf("Pid %d with cycle count: %d in Queue: %d\n", p->pid, p->schedule_data.age_slice, p->schedule_data.queue);
     }
   }
   release(&ptable.lock);
@@ -209,7 +209,7 @@ trap(struct trapframe *tf)
      tf->trapno == T_IRQ0+IRQ_TIMER) {
     
     // // for test and debug
-    // cprintf("Pid: %d, Timer count: %d, Queue: %d\n", myproc()->pid, myproc()->timer_count, myproc()->sched_info.queue);
+    // cprintf("Pid: %d, Timer count: %d, Queue: %d\n", myproc()->pid, myproc()->timer_count, myproc()->schedule_data.queue);
 
     // if(myproc()->timer_count == 4){
     //   myproc()->timer_count = 0;
@@ -221,14 +221,14 @@ trap(struct trapframe *tf)
     //   myproc()->timer_count += 1;
     // }
     myproc()->consecutive_time += 1;
-    myproc()->sched_info.end_running = ticks;
+    myproc()->schedule_data.end_running = ticks;
     
     struct cpu *c = mycpu();
 
     int duration = (c->cycles_cpu % MAX_TICKS) + 1;
 
     c->cycles_cpu += 1;
-    if((myproc()->consecutive_time >= 5 && myproc()->sched_info.queue == ROUNDROBIN) || (duration == MAX_RR_TICKS || duration == (MAX_RR_TICKS + MAX_SJF_TICKS) || duration == MAX_TICKS)) {
+    if((myproc()->consecutive_time >= 5 && myproc()->schedule_data.queue == ROUNDROBIN) || (duration == MAX_RR_TICKS || duration == (MAX_RR_TICKS + MAX_SJF_TICKS) || duration == MAX_TICKS)) {
       yield();
     }
 

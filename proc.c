@@ -139,12 +139,12 @@ found:
 
   // initialize aging proc
   p->aging_slice = 0;
-  p->sched_info.sjf.confidence = 50;
-  p->sched_info.sjf.burst_time = 2;
+  p->schedule_data.sjf.confidence = 50;
+  p->schedule_data.sjf.burst_time = 2;
   p->consecutive_time= 0;
-  p->sched_info.sjf.arrival_time = ticks;
-  p->sched_info.cur_cpu_time = ticks;
-  p->sched_info.queue = IDLE;
+  p->schedule_data.sjf.arrival_time = ticks;
+  p->schedule_data.cur_cpu_time = ticks;
+  p->schedule_data.queue = IDLE;
 
   return p;
 }
@@ -252,9 +252,9 @@ fork(void)
   np->state = RUNNABLE;
 
   acquire(&tickslock);
-  np->sched_info.end_running = ticks;
-  np->sched_info.age_slice = 0;
-  np->sched_info.sjf.arrival_time = ticks;
+  np->schedule_data.end_running = ticks;
+  np->schedule_data.age_slice = 0;
+  np->schedule_data.sjf.arrival_time = ticks;
   release(&tickslock);
 
   release(&ptable.lock);
@@ -359,11 +359,11 @@ struct proc * fcfs(void) {
 
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
   {
-    if (p->state != RUNNABLE || p->sched_info.queue != FCFS)
+    if (p->state != RUNNABLE || p->schedule_data.queue != FCFS)
       continue;
     if (result != 0)
     {
-      if (result->sched_info.queue_arrival > p->sched_info.queue_arrival)
+      if (result->schedule_data.queue_arrival > p->schedule_data.queue_arrival)
         result = p;
     }
     else
@@ -382,7 +382,7 @@ struct proc* RR(struct proc *lastRR)
     p++;
     if (p >= &ptable.proc[NPROC])
       p = ptable.proc;
-    if (p->state == RUNNABLE && p->sched_info.queue == ROUNDROBIN) {
+    if (p->state == RUNNABLE && p->schedule_data.queue == ROUNDROBIN) {
       return p;
     }
     if (p == lastRR) {
@@ -408,7 +408,7 @@ struct proc * sjf_queue(void)
 
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
   {
-    if (p->state == RUNNABLE && p->sched_info.queue == SJF)
+    if (p->state == RUNNABLE && p->schedule_data.queue == SJF)
     {
       sorted_sjf[number++] = p;
     }
@@ -422,7 +422,7 @@ struct proc * sjf_queue(void)
   {
     for (int j = i + 1; j < number; j++)
     {
-      if (sorted_sjf[i]->sched_info.sjf.burst_time > sorted_sjf[j]->sched_info.sjf.burst_time)
+      if (sorted_sjf[i]->schedule_data.sjf.burst_time > sorted_sjf[j]->schedule_data.sjf.burst_time)
       {
         struct proc *temp = sorted_sjf[i];
         sorted_sjf[i] = sorted_sjf[j];
@@ -434,7 +434,7 @@ struct proc * sjf_queue(void)
   for (int i = 0; i < number; i++)
   {
     int rand_num = rand_confidence() % 100;
-    if (rand_num < sorted_sjf[i]->sched_info.sjf.confidence)
+    if (rand_num < sorted_sjf[i]->schedule_data.sjf.confidence)
     {
       return sorted_sjf[i];
     }
@@ -538,11 +538,11 @@ void scheduler(void)
     // to release ptable.lock and then reacquire it
     // before jumping back to us.
     if (c->proc)
-      c->proc->sched_info.end_running = ticks;
+      c->proc->schedule_data.end_running = ticks;
     c->proc = p;
     switchuvm(p);
     p->state = RUNNING;
-    p->sched_info.cur_cpu_time = ticks;
+    p->schedule_data.cur_cpu_time = ticks;
     p->consecutive_time= 0;
     swtch(&(c->scheduler), p->context);
     switchkvm();
@@ -581,14 +581,14 @@ void scheduler(void)
 //     // before jumping back to us.
 //     // store the last run
 //     // acquire(&tickslock);
-//     // c->proc->sched_info.end_running = ticks;
+//     // c->proc->schedule_data.end_running = ticks;
 //     // release(&tickslock);
 //     c->proc = p;
 //     switchuvm(p);
 //     p->state = RUNNING;
 
-//     p->sched_info.end_running = ticks;
-//     p->sched_info.age_slice = 0;
+//     p->schedule_data.end_running = ticks;
+//     p->schedule_data.age_slice = 0;
 
 //     swtch(&(c->scheduler), p->context);
 //     switchkvm();
@@ -956,15 +956,15 @@ int determine_queue(int pid, int cur_queue)
   {
     if (p->pid == pid)
     {
-      prev = p->sched_info.queue;
+      prev = p->schedule_data.queue;
 
       if (str__cmp(p->name, SHELL) || str__cmp(p->name, INIT))
-        p->sched_info.queue = ROUNDROBIN;
+        p->schedule_data.queue = ROUNDROBIN;
 
       else
-        p->sched_info.queue = cur_queue;
+        p->schedule_data.queue = cur_queue;
 
-      p->sched_info.queue_arrival = ticks;
+      p->schedule_data.queue_arrival = ticks;
     }
   }
   release(&ptable.lock);
@@ -978,22 +978,22 @@ void do_aging(int cur_time)
   acquire(&ptable.lock);
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
   {
-    if (p->state == RUNNABLE && p->sched_info.queue != ROUNDROBIN)
+    if (p->state == RUNNABLE && p->schedule_data.queue != ROUNDROBIN)
     {
-      if (cur_time - p->sched_info.end_running > AGING_COUNT)
+      if (cur_time - p->schedule_data.end_running > AGING_COUNT)
       {
-        if (p->sched_info.queue == FCFS) {
+        if (p->schedule_data.queue == FCFS) {
             release(&ptable.lock);
             determine_queue(p->pid, SJF);
             cprintf("Aging : Pid %d Changed from FCFS to SJF\n", p->pid);
-            p->sched_info.end_running = ticks;
+            p->schedule_data.end_running = ticks;
             acquire(&ptable.lock);
         }
         else {
           release(&ptable.lock);
           determine_queue(p->pid, ROUNDROBIN);
           cprintf("Aging : Pid %d Changed from SJF to RR\n", p->pid);
-          p->sched_info.end_running = ticks;
+          p->schedule_data.end_running = ticks;
           acquire(&ptable.lock);
 
         }
@@ -1012,8 +1012,8 @@ int sjf_config(int pid, int burst_time, int confidence)
   {
     if (p->pid == pid)
     {
-      p->sched_info.sjf.burst_time = burst_time;
-      p->sched_info.sjf.confidence = confidence;
+      p->schedule_data.sjf.burst_time = burst_time;
+      p->schedule_data.sjf.confidence = confidence;
       release(&ptable.lock);
       return 0;
     }
@@ -1047,27 +1047,27 @@ void print_table()
     cprintf("%s", state);
     print_spaces(columns[2] - strlen(state));
 
-    cprintf("%d", p->sched_info.queue);
-    print_spaces(columns[3] - count_digits(p->sched_info.queue));
+    cprintf("%d", p->schedule_data.queue);
+    print_spaces(columns[3] - count_digits(p->schedule_data.queue));
 
     int wait_time = 0;
     if (p->state == RUNNABLE) {
-      wait_time = ticks - p->sched_info.end_running;
+      wait_time = ticks - p->schedule_data.end_running;
     }
     cprintf("%d", (int)(wait_time));
     print_spaces(columns[4] - count_digits((int)(wait_time)));
 
-    cprintf("%d", (int)p->sched_info.sjf.confidence);
-    print_spaces(columns[5] - count_digits((int)p->sched_info.sjf.confidence));
+    cprintf("%d", (int)p->schedule_data.sjf.confidence);
+    print_spaces(columns[5] - count_digits((int)p->schedule_data.sjf.confidence));
     
-    cprintf("%d", (int)p->sched_info.sjf.burst_time);
-    print_spaces(columns[6] - count_digits((int)p->sched_info.sjf.burst_time));
+    cprintf("%d", (int)p->schedule_data.sjf.burst_time);
+    print_spaces(columns[6] - count_digits((int)p->schedule_data.sjf.burst_time));
 
     cprintf("%d", (int)p->consecutive_time);
     print_spaces(columns[7] - count_digits((int)p->consecutive_time));
 
-    cprintf("%d", p->sched_info.sjf.arrival_time);
-    print_spaces(columns[8] - count_digits(p->sched_info.sjf.arrival_time));
+    cprintf("%d", p->schedule_data.sjf.arrival_time);
+    print_spaces(columns[8] - count_digits(p->schedule_data.sjf.arrival_time));
 
     cprintf("\n");
   }

@@ -100,7 +100,7 @@ struct proc {
   int timer_count;
   // flag for noticing yielded proc
   int just_yielded;
-  struct scheduling_table sched_info;
+  struct scheduling_table schedule_data;
   // new aging slice code
   int aging_slice;
   int consecutive_time; // consecutive run time for the process (the duration that the process is running consecutively)
