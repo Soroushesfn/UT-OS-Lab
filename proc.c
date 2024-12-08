@@ -122,6 +122,8 @@ found:
   }
   p->syscall_cnt = 0;
   p->timer_count = 0;
+  // intialize yield flag
+  p->just_yielded = PREV_YIELDED;
 
   // initialize aging proc
   p->aging_slice = 0;
@@ -373,16 +375,13 @@ roundrobin(struct proc *lastScheduled)
   for (;;)
   {
     // Loop over process table looking for process to run.
-    // acquire(&ptable.lock);
     p++;
     if (p >= &ptable.proc[NPROC])
       p = ptable.proc;
     if (p->state == RUNNABLE && p->sched_info.queue == ROUND_ROBIN) {
-      // release(&ptable.lock);
       return p;
     }
     if (p == lastScheduled) {
-      // release(&ptable.lock);
       return 0;
     }
   }
@@ -449,12 +448,12 @@ shortestJobFirstQueue(void)
 struct proc* get_next_process(struct proc *last_scheduled_RR, struct cpu* c) 
 {
   struct proc *p = 0;
-  cprintf("Cur queue: %d\n", c->current_queue);
-  short current_queue = c->current_queue;
-    if (current_queue == ROUND_ROBIN) {
+    if (c->current_queue == ROUND_ROBIN) {
+      // cprintf("In RR!\n");
       p = roundrobin(last_scheduled_RR);
       if (p) {
         last_scheduled_RR = p;
+        cprintf("++++ Pid: %d\n", last_scheduled_RR->pid);
       }
       else {
         c->time_slices[ROUND_ROBIN - 1] = 0;
@@ -462,7 +461,8 @@ struct proc* get_next_process(struct proc *last_scheduled_RR, struct cpu* c)
       }
     }
 
-    if (current_queue == SJF) {
+    if (c->current_queue == SJF) {
+      // cprintf("In SJF!\n");
       p = shortestJobFirstQueue();
       if (!p) {
         c->time_slices[SJF - 1] = 0;
@@ -470,7 +470,8 @@ struct proc* get_next_process(struct proc *last_scheduled_RR, struct cpu* c)
       }
     }
 
-    if (current_queue == FCFS) {
+    if (c->current_queue == FCFS) {
+      // cprintf("In SJF!\n");
       p = fcfs();
       if (!p) {
         c->time_slices[FCFS - 1] = 0;
@@ -491,84 +492,25 @@ struct proc* get_next_process(struct proc *last_scheduled_RR, struct cpu* c)
 void
 scheduler(void)
 {
-  // struct proc *p = 0;
-  // struct proc *last_scheduled_RR = &ptable.proc[NPROC - 1];
-  // struct cpu *c = mycpu();
-  // c->proc = 0;
-  
-  //  for(;;){
-  //   // Enable interrupts on this processor.
-  //   sti();
-    
-  //   acquire(&ptable.lock);
-  //   // get the next process
-  // short current_queue = c->current_queue;
-  //   if (current_queue == ROUND_ROBIN) {
-      
-  //     //
-  //     for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
-  //     {
-  //       if (p->state == RUNNABLE && p->sched_info.queue == ROUND_ROBIN)
-  //       {
-  //         cprintf("In Round Robin: Pid %s\n", p->name);
-  //       }
-  //     }
-  //     //
-
-  //     p = roundrobin(last_scheduled_RR);
-  //     if (p) {
-  //       last_scheduled_RR = p;
-  //     }
-  //     else {
-  //       c->time_slices[ROUND_ROBIN - 1] = 0;
-  //       c->current_queue = SJF;
-  //     }
-  //   }
-
-  //   if (current_queue == SJF) {
-  //     p = shortestJobFirstQueue();
-  //     if (!p) {
-  //       c->time_slices[SJF - 1] = 0;
-  //       c->current_queue = FCFS;
-  //     }
-  //   }
-
-  //   if (current_queue == FCFS) {
-  //     p = fcfs();
-  //     if (!p) {
-  //       c->time_slices[FCFS - 1] = 0;
-  //       c->current_queue = ROUND_ROBIN;
-  //     }
-  //   }
-  //   cprintf("Cur queue: %d\n", c->current_queue);
-  //   cprintf("Process name: %s\n", p->name);
-
-  struct proc *p;
-  struct proc *lastScheduledRR = &ptable.proc[NPROC - 1];
+  struct proc *p = 0;
+  struct proc *last_scheduled_RR = &ptable.proc[NPROC - 1];
   struct cpu *c = mycpu();
   c->proc = 0;
   
    for(;;){
     // Enable interrupts on this processor.
-    sti();
-
-    // Loop over process table looking for process to run.
+    sti();    
+    
     acquire(&ptable.lock);
-    p = roundrobin(lastScheduledRR);
-    if(p){
-      lastScheduledRR = p;
-    }
-    else{
-      p = shortestJobFirstQueue();
-      if(!p){
-        p = fcfs();
-        if(!p){
-          release(&ptable.lock);
-          continue;
-        }
-      }
+    // get the next process
+    p = get_next_process(last_scheduled_RR, c);
+
+    if (!p) {
+      release(&ptable.lock);
+      continue;
     }
 
+    cprintf("in scheduler, pid %d state: %d\n", p->pid, p->state);
 
     // Switch to chosen process.  It is the process's job
     // to release ptable.lock and then reacquire it

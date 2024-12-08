@@ -18,9 +18,9 @@ int main()
         }
             exit();
         }
-        else {
-            printf(1, "## Pid %d created! ##\n", i + 1);
-        }
+        // else {
+            // printf(1, "## Pid %d created! ##\n", i + 1);
+        // }
     }
     for (int i = 0; i < 5; i++)
         wait();

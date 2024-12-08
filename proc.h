@@ -1,10 +1,12 @@
-#define AGING_THRESHOLD 50
+#define AGING_THRESHOLD 10
 #define MAX_NUM_OF_SYSCALLS 100
 #define NUM_OF_QUEUES 3
 // time slice limits
 #define MAX_RR_TICKS 30
 #define MAX_SJF_TICKS 20
 #define MAX_FCFS_TICKS 10
+#define PREV_YIELDED 0
+#define JUST_YIELDED 1
 
 // Per-CPU state
 struct cpu {
@@ -92,6 +94,8 @@ struct proc {
   struct syscall_info syscalls_data[MAX_NUM_OF_SYSCALLS + 1];
   int syscall_cnt;
   int timer_count;
+  // flag for noticing yielded proc
+  int just_yielded;
   int creation_time; // Bedoone estefade felan!
   struct schedinfo sched_info;
   // new aging slice code

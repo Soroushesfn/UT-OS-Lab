@@ -70,8 +70,7 @@ void add_procs_cycle_count() {
 
 // function to determine queue
 void handle_queue() {
-  struct cpu *c = mycpu();
-
+  struct cpu *c = mycpu();  
   // round robin queue
   if (c->current_queue == ROUND_ROBIN) {
     c->time_slices[ROUND_ROBIN - 1]++;
@@ -81,7 +80,6 @@ void handle_queue() {
       c->current_queue = SJF;
     }
   }
-
   // SJF
   if (c->current_queue == SJF) {
     c->time_slices[SJF - 1]++;
@@ -134,7 +132,7 @@ trap(struct trapframe *tf)
       ageprocs();
 
       // apply time-slicing
-      handle_queue();
+      // handle_queue();
 
       // report running pid
       report_running_pid();
@@ -197,6 +195,7 @@ trap(struct trapframe *tf)
     if(myproc()->timer_count == 4){
       myproc()->timer_count = 0;
       yield();
+      cprintf("------->>> Yielded Pid %d! Pid state: %d\n", myproc()->pid, myproc()->state);
     }
     else{
       myproc()->timer_count += 1;
