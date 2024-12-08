@@ -4,7 +4,7 @@
 
 void print_info()
 {
-    print_processes_info();
+    print_table();
 }
 
 void set_queue(int pid, int new_queue)
@@ -49,12 +49,12 @@ void config_sjf(int pid, int burst_time, int confidence)
     }
 
     else
-        res = set_sjf_params(pid, burst_time, confidence);
+        res = sjf_config(pid, burst_time, confidence);
     
     if (res < 0)
         printf(1, "Error setting SJF params!\n");
     else
-        printf(1, "SJF params has been set successfully!\n");
+        printf(1, "SJF parameters are set!\n");
 }
 
 int main(int argc, char *argv[])
@@ -73,7 +73,7 @@ int main(int argc, char *argv[])
         set_queue(atoi(argv[2]), atoi(argv[3]));
     }
 
-    else if (!strcmp(argv[1], "set_sjf_param"))
+    else if (!strcmp(argv[1], "config_sjf"))
     {
         if (argc < 5)
             exit();

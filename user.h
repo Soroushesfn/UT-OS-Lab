@@ -32,8 +32,8 @@ int list_all_processes(void);
 // end of part 4
 
 int change_scheduling_queue(int, int);
-int set_sjf_params(int,int,int);
-void print_processes_info(void);
+int sjf_config(int,int,int);
+void print_table(void);
 
 
 // ulib.c

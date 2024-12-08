@@ -1,12 +1,15 @@
-#define AGING_THRESHOLD 80
+#define AGING_COUNT 800
 #define MAX_NUM_OF_SYSCALLS 100
 #define NUM_OF_QUEUES 3
 // time slice limits
+#define MAX_TICKS 60
 #define MAX_RR_TICKS 30
 #define MAX_SJF_TICKS 20
 #define MAX_FCFS_TICKS 10
 #define PREV_YIELDED 0
 #define JUST_YIELDED 1
+#define SHELL "sh"
+#define INIT "init"
 
 // Per-CPU state
 struct cpu {
@@ -23,7 +26,8 @@ struct cpu {
   // short time_slices[NUM_OF_QUEUES];
   // // current queue
   // short current_queue;
-  int cycles; // Number of CPU cycles
+
+  int cycles_cpu; // Number of CPU cycles
 };
 
 extern struct cpu cpus[NCPU];
@@ -48,23 +52,22 @@ struct context {
   uint eip;
 };
 
-enum schedqueue {UNSET, ROUND_ROBIN, SJF, FCFS};
+enum queue_schedule {IDLE, ROUNDROBIN, SJF, FCFS};
 
-struct sjfinfo {
+struct Sjf_table {
   float burst_time;
   float confidence;
-  int priority;
   int arrival_time;
-  float executed_cycle;
 };
 
 
-struct schedinfo {
-  enum schedqueue queue;
-  int last_run; // The last time that the process was in running state
-  int age_slice;
-  struct sjfinfo sjf;
-  int arrival_queue_time; // The time that the process goes into it's queue (for handling FCFS)
+struct scheduling_table {
+  enum queue_schedule queue;
+  int age_slice; // slice for aging
+  int queue_arrival; // The time that the process goes into it's queue (for handling FCFS)
+  int cur_cpu_time; // current time that the cpu is running
+  int end_running; // The last time that the process was in running state
+  struct Sjf_table sjf;
 };
 
 enum procstate { UNUSED, EMBRYO, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
@@ -97,10 +100,10 @@ struct proc {
   int timer_count;
   // flag for noticing yielded proc
   int just_yielded;
-  int creation_time;
-  struct schedinfo sched_info;
+  struct scheduling_table sched_info;
   // new aging slice code
   int aging_slice;
+  int consecutive_time; // consecutive run time for the process (the duration that the process is running consecutively)
 };
 
 // Process memory is laid out contiguously, low addresses first:

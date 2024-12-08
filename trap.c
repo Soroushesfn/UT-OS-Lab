@@ -39,19 +39,19 @@ idtinit(void)
 }
 
 // new function
-int report_running_pid() {
-  acquire(&ptable.lock);
-  struct proc *p;
-  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
-    if (p->state == RUNNING) {
-      cprintf("Running: Pid %d, Name: %s in Queue: %d\n", p->pid, p->name, p->sched_info.queue);
-      release(&ptable.lock);
-      return p->pid;
-    }
-  }
-  release(&ptable.lock);
-  return -1;
-}
+// int report_running_pid() {
+//   acquire(&ptable.lock);
+//   struct proc *p;
+//   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
+//     if (p->state == RUNNING) {
+//       cprintf("Running: Pid %d, Name: %s in Queue: %d\n", p->pid, p->name, p->sched_info.queue);
+//       release(&ptable.lock);
+//       return p->pid;
+//     }
+//   }
+//   release(&ptable.lock);
+//   return -1;
+// }
 // end of new function
 
 // new function
@@ -59,9 +59,9 @@ void add_procs_cycle_count() {
   acquire(&ptable.lock);
   struct proc *p;
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
-    if (p->state == RUNNABLE && p->sched_info.queue != ROUND_ROBIN) {
+    if (p->state == RUNNABLE && p->sched_info.queue != ROUNDROBIN) {
       p->sched_info.age_slice++;
-      cprintf("Pid %d with cycle count: %d in Queue: %d\n", p->pid, p->sched_info.age_slice, p->sched_info.queue);
+      // cprintf("Pid %d with cycle count: %d in Queue: %d\n", p->pid, p->sched_info.age_slice, p->sched_info.queue);
     }
   }
   release(&ptable.lock);
@@ -69,55 +69,55 @@ void add_procs_cycle_count() {
 // end of function
 
 // function to determine queue
-void handle_queue() {
-  struct cpu *c = mycpu();  
-  // round robin queue
-  if (c->current_queue == ROUND_ROBIN) {
-    c->time_slices[ROUND_ROBIN - 1]++;
-    // check if slicing is needed
-    if (c->time_slices[ROUND_ROBIN - 1] >= MAX_RR_TICKS) {
-      c->time_slices[ROUND_ROBIN - 1] = 0;
-      c->current_queue = SJF;
-      if (myproc() && myproc()->state == RUNNING) {
-        // yield the current process
-        yield();
-        cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
-      }
-      cprintf("####### Time Slicing: Changed queue from RR to SJF! ###############\n");
-    }
-  }
-  // SJF
-  if (c->current_queue == SJF) {
-    c->time_slices[SJF - 1]++;
-    // check if slicing is needed
-    if (c->time_slices[SJF - 1] >= MAX_SJF_TICKS) {
-      c->time_slices[SJF - 1] = 0;
-      c->current_queue = FCFS;
-      if (myproc() && myproc()->state == RUNNING) {
-        // yield the current process
-        yield();
-        cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
-      }
-      cprintf("####### Time Slicing: Changed queue from SJF to FCFS! ###############\n");
-    }
-  }
+// void handle_queue() {
+//   struct cpu *c = mycpu();  
+//   // round robin queue
+//   if (c->current_queue == ROUNDROBIN) {
+//     c->time_slices[ROUNDROBIN - 1]++;
+//     // check if slicing is needed
+//     if (c->time_slices[ROUNDROBIN - 1] >= MAX_RR_TICKS) {
+//       c->time_slices[ROUNDROBIN - 1] = 0;
+//       c->current_queue = SJF;
+//       if (myproc() && myproc()->state == RUNNING) {
+//         // yield the current process
+//         yield();
+//         cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
+//       }
+//       cprintf("####### Time Slicing: Changed queue from RR to SJF! ###############\n");
+//     }
+//   }
+//   // SJF
+//   if (c->current_queue == SJF) {
+//     c->time_slices[SJF - 1]++;
+//     // check if slicing is needed
+//     if (c->time_slices[SJF - 1] >= MAX_SJF_TICKS) {
+//       c->time_slices[SJF - 1] = 0;
+//       c->current_queue = FCFS;
+//       if (myproc() && myproc()->state == RUNNING) {
+//         // yield the current process
+//         yield();
+//         cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
+//       }
+//       cprintf("####### Time Slicing: Changed queue from SJF to FCFS! ###############\n");
+//     }
+//   }
 
-  // FCFS
-  if (c->current_queue == FCFS) {
-    c->time_slices[FCFS - 1]++;
-    // check if slicing is needed
-    if (c->time_slices[FCFS - 1] >= MAX_FCFS_TICKS) {
-      c->time_slices[FCFS - 1] = 0;
-      c->current_queue = ROUND_ROBIN;
-      if (myproc() && myproc()->state == RUNNING) {
-        // yield the current process
-        yield();
-        cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
-      }
-      cprintf("####### Time Slicing: Changed queue from FCFS to RR! ###############\n");
-    }
-  }
-}
+//   // FCFS
+//   if (c->current_queue == FCFS) {
+//     c->time_slices[FCFS - 1]++;
+//     // check if slicing is needed
+//     if (c->time_slices[FCFS - 1] >= MAX_FCFS_TICKS) {
+//       c->time_slices[FCFS - 1] = 0;
+//       c->current_queue = ROUNDROBIN;
+//       if (myproc() && myproc()->state == RUNNING) {
+//         // yield the current process
+//         yield();
+//         cprintf("----|> Yielded Pid %d!\n", myproc()->pid);
+//       }
+//       cprintf("####### Time Slicing: Changed queue from FCFS to RR! ###############\n");
+//     }
+//   }
+// }
 
 //PAGEBREAK: 41
 void
@@ -133,28 +133,28 @@ trap(struct trapframe *tf)
     return;
   }
 
-  // int osTick;
+  int start_timer;
   switch(tf->trapno){
   case T_IRQ0 + IRQ_TIMER:
     if(cpuid() == 0){
       acquire(&tickslock);
       ticks++;
-      cprintf("*&*&*&*&*&*&* TICK JUST TOGGLED! Tick Val: %d\n", ticks);
-      // osTick = ticks;
+      // cprintf("*&*&*&*&*&*&* TICK JUST TOGGLED! Tick Val: %d\n", ticks);
+      start_timer = ticks;
       wakeup(&ticks);
       release(&tickslock);
       
       // add an aging slice to the processes
-      add_procs_cycle_count();
+      // add_procs_cycle_count();
       
       // apply aging
-      ageprocs();
+      do_aging(start_timer);
 
       // apply time-slicing
-      handle_queue();
+      // handle_queue();
 
       // report running pid
-      report_running_pid();
+      // report_running_pid();
     }
 
     lapiceoi();
@@ -206,20 +206,32 @@ trap(struct trapframe *tf)
   // Force process to give up CPU on clock tick.
   // If interrupts were on while locks held, would need to check nlock.
   if(myproc() && myproc()->state == RUNNING &&
-     tf->trapno == T_IRQ0+IRQ_TIMER && myproc()->sched_info.queue == ROUND_ROBIN) {
+     tf->trapno == T_IRQ0+IRQ_TIMER) {
     
-    // for test and debug
-    cprintf("Pid: %d, Timer count: %d, Queue: %d\n", myproc()->pid, myproc()->timer_count, myproc()->sched_info.queue);
+    // // for test and debug
+    // cprintf("Pid: %d, Timer count: %d, Queue: %d\n", myproc()->pid, myproc()->timer_count, myproc()->sched_info.queue);
 
-    if(myproc()->timer_count == 4){
-      myproc()->timer_count = 0;
-      cprintf("------->>> Yielded Pid %d! Pid state: %d\n", myproc()->pid, myproc()->state);
+    // if(myproc()->timer_count == 4){
+    //   myproc()->timer_count = 0;
+    //   cprintf("------->>> Yielded Pid %d! Pid state: %d\n", myproc()->pid, myproc()->state);
+    //   yield();
+    //   cprintf("------->>> Pid %d! Next state: %d\n", myproc()->pid, myproc()->state);
+    // }
+    // else{
+    //   myproc()->timer_count += 1;
+    // }
+    myproc()->consecutive_time += 1;
+    myproc()->sched_info.end_running = ticks;
+    
+    struct cpu *c = mycpu();
+
+    int duration = (c->cycles_cpu % MAX_TICKS) + 1;
+
+    c->cycles_cpu += 1;
+    if((myproc()->consecutive_time >= 5 && myproc()->sched_info.queue == ROUNDROBIN) || (duration == MAX_RR_TICKS || duration == (MAX_RR_TICKS + MAX_SJF_TICKS) || duration == MAX_TICKS)) {
       yield();
-      cprintf("------->>> Pid %d! Next state: %d\n", myproc()->pid, myproc()->state);
     }
-    else{
-      myproc()->timer_count += 1;
-    }
+
   }
   // Check if the process has been killed since we yielded
   if(myproc() && myproc()->killed && (tf->cs&3) == DPL_USER)

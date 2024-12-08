@@ -20,6 +20,7 @@ exec(char *path, char **argv)
   struct proc *curproc = myproc();
 
   begin_op();
+  determine_queue(curproc->pid,IDLE);
 
   if((ip = namei(path)) == 0){
     end_op();

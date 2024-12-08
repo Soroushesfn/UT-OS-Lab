@@ -129,10 +129,10 @@ void            wakeup(void*);
 void            yield(void);
 int             create_palindrome(int);
 int             list_all_processes(void);
-int             change_queue(int, int);
-void            print_processes_info(void);
-int             set_sjf_params(int, int, int);
-void            ageprocs();
+int             determine_queue(int, int);
+void            print_table(void);
+int             sjf_config(int, int, int);
+void            do_aging(int);
 
 
 // swtch.S

@@ -51,9 +51,9 @@ mpenter(void)
 static void
 mpmain(void)
 {
-  mycpu()->current_queue = ROUND_ROBIN; // Initialize your variable for all CPUs
-        for (int j = 0; j < NUM_OF_QUEUES; j++)
-          mycpu()->time_slices[j] = 0;
+  // mycpu()->current_queue = ROUNDROBIN; // Initialize your variable for all CPUs
+  //       for (int j = 0; j < NUM_OF_QUEUES; j++)
+  //         mycpu()->time_slices[j] = 0;
   cprintf("cpu%d: starting %d\n", cpuid(), cpuid());
   idtinit();       // load idt register
   xchg(&(mycpu()->started), 1); // tell startothers() we're up
@@ -80,6 +80,8 @@ startothers(void)
   for(c = cpus; c < cpus+ncpu; c++){
     if(c == mycpu())  // We've started already.
       continue;
+    
+    c->cycles_cpu = 0;
 
     // Tell entryother.S what stack to use, where to enter, and what
     // pgdir to use. We cannot use kpgdir yet, because the AP processor

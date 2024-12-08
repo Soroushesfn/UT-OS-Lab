@@ -29,5 +29,5 @@
 // end of part 4
 
 #define SYS_change_scheduling_queue 27
-#define SYS_print_processes_info 28
-#define SYS_set_sjf_params 29
+#define SYS_print_table 28
+#define SYS_sjf_config 29

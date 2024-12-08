@@ -38,5 +38,5 @@ SYSCALL(list_all_processes)
 // end of part 4
 
 SYSCALL(change_scheduling_queue)
-SYSCALL (set_sjf_params)
-SYSCALL (print_processes_info)
+SYSCALL (sjf_config)
+SYSCALL (print_table)

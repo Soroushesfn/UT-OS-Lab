@@ -152,17 +152,17 @@ sys_change_scheduling_queue(void)
   int queue_number, pid;
   if(argint(0, &pid) < 0 || argint(1, &queue_number) < 0)
     return -1;
-  if(queue_number < ROUND_ROBIN || queue_number > FCFS)
+  if(queue_number < ROUNDROBIN || queue_number > FCFS)
     return -1;
-  return change_queue(pid, queue_number);
+  return determine_queue(pid, queue_number);
 }
 
-void sys_print_processes_info(void) {
-  print_processes_info();
+void sys_print_table(void) {
+  print_table();
 }
 
 int
-sys_set_sjf_params(void)
+sys_sjf_config(void)
 {
   int pid, burst_time, confidence;
   if(argint(0, &pid) < 0 ||
@@ -171,5 +171,5 @@ sys_set_sjf_params(void)
     return -1;
   }
 
-  return set_sjf_params(pid, burst_time, confidence);
+  return sjf_config(pid, burst_time, confidence);
 }

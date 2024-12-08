@@ -112,8 +112,8 @@ extern int sys_list_all_processes(void);
 // end of part 4
 
 extern int sys_change_scheduling_queue(void);
-extern int sys_print_processes_info(void);
-extern int sys_set_sjf_params(void);
+extern int sys_print_table(void);
+extern int sys_sjf_config(void);
 
 // start of part 3 code
 // Add system call names
@@ -177,8 +177,8 @@ static int (*syscalls[])(void) = {
 [SYS_list_all_processes] sys_list_all_processes,
 // end of part 4
 [SYS_change_scheduling_queue]   sys_change_scheduling_queue,
-[SYS_print_processes_info] sys_print_processes_info,
-[SYS_set_sjf_params] sys_set_sjf_params
+[SYS_print_table] sys_print_table,
+[SYS_sjf_config] sys_sjf_config
 };
 
 void
