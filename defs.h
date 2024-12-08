@@ -21,7 +21,7 @@ void            consoleinit(void);
 void            cprintf(char*, ...);
 void            consoleintr(int(*)(void));
 void            panic(char*) __attribute__((noreturn));
-void            printspaces(int count);
+void            print_spaces(int count);
 int             count_digits(int n);
 
 // exec.c

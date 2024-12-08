@@ -8,9 +8,9 @@ int main()
         int pid = fork();
         if (pid == 0)
         {
-        for (int j = 0; j < 100; ++j)
+        for (int j = 0; j < 10000; ++j)
         {
-            for (long k = 0; k < 100; ++k)
+            for (long k = 0; k < 10000; ++k)
             {
                 // printf(1, "At test, Pid: %d\n", getpid()); 
                 getpid();

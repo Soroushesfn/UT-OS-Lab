@@ -19,10 +19,11 @@ struct cpu {
   int intena;                  // Were interrupts enabled before pushcli?
   struct proc *proc;           // The process running on this cpu or null
 
-  // new variable to store time slice
-  short time_slices[NUM_OF_QUEUES];
-  // current queue
-  short current_queue;
+  // // new variable to store time slice
+  // short time_slices[NUM_OF_QUEUES];
+  // // current queue
+  // short current_queue;
+  int cycles; // Number of CPU cycles
 };
 
 extern struct cpu cpus[NCPU];
@@ -96,7 +97,7 @@ struct proc {
   int timer_count;
   // flag for noticing yielded proc
   int just_yielded;
-  int creation_time; // Bedoone estefade felan!
+  int creation_time;
   struct schedinfo sched_info;
   // new aging slice code
   int aging_slice;
