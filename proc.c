@@ -445,39 +445,39 @@ shortestJobFirstQueue(void)
   return bjf_procs[count - 1];
 }
 
-struct proc* get_next_process(struct proc *last_scheduled_RR, struct cpu* c) 
+struct proc* get_next_process(struct proc **last_scheduled_RR_ptr, struct cpu* c) 
 {
   struct proc *p = 0;
-    if (c->current_queue == ROUND_ROBIN) {
-      // cprintf("In RR!\n");
-      p = roundrobin(last_scheduled_RR);
-      if (p) {
-        last_scheduled_RR = p;
-        cprintf("++++ Pid: %d\n", last_scheduled_RR->pid);
-      }
-      else {
-        c->time_slices[ROUND_ROBIN - 1] = 0;
-        c->current_queue = SJF;
-      }
+  if (c->current_queue == ROUND_ROBIN) {
+    // cprintf("In RR!\n");
+    p = roundrobin(*last_scheduled_RR_ptr);
+    if (p) {
+      *last_scheduled_RR_ptr = p;
+      cprintf("++++ Pid: %d\n", (*last_scheduled_RR_ptr)->pid);
     }
+    else {
+      c->time_slices[ROUND_ROBIN - 1] = 0;
+      c->current_queue = SJF;
+    }
+  }
 
-    if (c->current_queue == SJF) {
-      // cprintf("In SJF!\n");
-      p = shortestJobFirstQueue();
-      if (!p) {
-        c->time_slices[SJF - 1] = 0;
-        c->current_queue = FCFS;
-      }
+  if (c->current_queue == SJF) {
+    // cprintf("In SJF!\n");
+    p = shortestJobFirstQueue();
+    if (!p) {
+      c->time_slices[SJF - 1] = 0;
+      c->current_queue = FCFS;
     }
-
-    if (c->current_queue == FCFS) {
-      // cprintf("In SJF!\n");
-      p = fcfs();
-      if (!p) {
-        c->time_slices[FCFS - 1] = 0;
-        c->current_queue = ROUND_ROBIN;
-      }
+  }
+  
+  if (c->current_queue == FCFS) {
+    // cprintf("In SJF!\n");
+    p = fcfs();
+    if (!p) {
+      c->time_slices[FCFS - 1] = 0;
+      c->current_queue = ROUND_ROBIN;
     }
+  }
   return p;
 }
 
@@ -503,7 +503,7 @@ scheduler(void)
     
     acquire(&ptable.lock);
     // get the next process
-    p = get_next_process(last_scheduled_RR, c);
+    p = get_next_process(&last_scheduled_RR, c);
 
     if (!p) {
       release(&ptable.lock);

@@ -194,8 +194,9 @@ trap(struct trapframe *tf)
 
     if(myproc()->timer_count == 4){
       myproc()->timer_count = 0;
-      yield();
       cprintf("------->>> Yielded Pid %d! Pid state: %d\n", myproc()->pid, myproc()->state);
+      yield();
+      cprintf("------->>> Pid %d! Next state: %d\n", myproc()->pid, myproc()->state);
     }
     else{
       myproc()->timer_count += 1;
