@@ -6,6 +6,7 @@
 #include "proc.h"
 #include "x86.h"
 #include "syscall.h"
+#include "spinlock.h"
 
 // User code makes a system call with INT T_SYSCALL.
 // System call number in %eax.
@@ -183,6 +184,29 @@ static int (*syscalls[])(void) = {
 [SYS_get_syscall_counter] sys_get_syscall_counter
 };
 
+struct {
+  struct spinlock lock;
+  int counter;
+} shared_syscall_counter;
+
+void shared_syscall_counter_init(void)
+{
+  initlock(&shared_syscall_counter.lock, "shared_syscall");
+  shared_syscall_counter.counter = 0;
+}
+
+int get_syscall_counter(void)
+{
+  int total_count = 0;
+  for (int i = 0; i < ncpu; i++) 
+  {
+    total_count += cpus[i].syscall_counter;
+  }
+  cprintf("Total system call count: %d\n", total_count);
+  cprintf("Shared system call count: %d\n", shared_syscall_counter.counter);
+  return total_count;
+}
+
 int increase_syscall_counter(int num, int counter) {
   if (num == SYS_open)
   {
@@ -211,7 +235,9 @@ syscall(void)
   mycpu()->syscall_counter = increase_syscall_counter(num, mycpu()->syscall_counter);
   popcli();
 
-  shared_syscall_counter = increase_syscall_counter(num, shared_syscall_counter);
+  acquire(&shared_syscall_counter.lock);
+  shared_syscall_counter.counter = increase_syscall_counter(num, shared_syscall_counter.counter);
+  release(&shared_syscall_counter.lock);
 
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     if (curproc->syscall_cnt < MAX_NUM_OF_SYSCALLS) {

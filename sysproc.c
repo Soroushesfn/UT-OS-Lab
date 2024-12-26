@@ -176,12 +176,6 @@ sys_sjf_config(void)
 
 int sys_get_syscall_counter(void)
 {
-  int total_count = 0;
-  for (int i = 0; i < ncpu; i++) 
-  {
-    total_count += cpus[i].syscall_counter;
-  }
-  cprintf("Total system call count: %d\n", total_count);
-  cprintf("Shared system call count: %d\n", shared_syscall_counter);
-  return total_count;
+  return get_syscall_counter();
 }
+

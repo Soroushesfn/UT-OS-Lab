@@ -35,6 +35,7 @@ main(void)
   kinit2(P2V(4*1024*1024), P2V(PHYSTOP)); // must come after startothers()
   userinit();      // first user process
   mpmain();        // finish this processor's setup
+  shared_syscall_counter_init(); // intialize shared_syscall_counter
 }
 
 // Other CPUs jump here from entryother.S.
@@ -51,9 +52,7 @@ mpenter(void)
 static void
 mpmain(void)
 {
-  // mycpu()->current_queue = ROUNDROBIN; // Initialize your variable for all CPUs
-  //       for (int j = 0; j < NUM_OF_QUEUES; j++)
-  //         mycpu()->time_slices[j] = 0;
+  mycpu()->syscall_counter = 0;
   cprintf("cpu%d: starting %d\n", cpuid(), cpuid());
   idtinit();       // load idt register
   xchg(&(mycpu()->started), 1); // tell startothers() we're up

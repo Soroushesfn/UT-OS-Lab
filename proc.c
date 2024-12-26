@@ -22,7 +22,6 @@ extern void trapret(void);
 
 extern char *syscall_names[];
 
-int shared_syscall_counter = 0;
 
 static void wakeup1(void *chan);
 

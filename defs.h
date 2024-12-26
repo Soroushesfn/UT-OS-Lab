@@ -133,6 +133,8 @@ int             determine_queue(int, int);
 void            print_table(void);
 int             sjf_config(int, int, int);
 void            do_aging(int);
+void            shared_syscall_counter_init(void);
+int             get_syscall_counter(void);
 
 
 // swtch.S
