@@ -114,6 +114,7 @@ extern int sys_list_all_processes(void);
 extern int sys_change_scheduling_queue(void);
 extern int sys_print_table(void);
 extern int sys_sjf_config(void);
+extern int sys_get_syscall_counter(void);
 
 // start of part 3 code
 // Add system call names
@@ -178,8 +179,25 @@ static int (*syscalls[])(void) = {
 // end of part 4
 [SYS_change_scheduling_queue]   sys_change_scheduling_queue,
 [SYS_print_table] sys_print_table,
-[SYS_sjf_config] sys_sjf_config
+[SYS_sjf_config] sys_sjf_config,
+[SYS_get_syscall_counter] sys_get_syscall_counter
 };
+
+int increase_syscall_counter(int num, int counter) {
+  if (num == SYS_open)
+  {
+    counter += 3;
+  }
+  else if (num == SYS_write)
+  {
+    counter += 2;
+  }
+  else
+  {
+    counter++;
+  }
+  return counter;
+}
 
 void
 syscall(void)
@@ -188,6 +206,13 @@ syscall(void)
   struct proc *curproc = myproc();
   num = curproc->tf->eax;
   int found_flag = 0;
+  pushcli();
+  __sync_synchronize();
+  mycpu()->syscall_counter = increase_syscall_counter(num, mycpu()->syscall_counter);
+  popcli();
+
+  shared_syscall_counter = increase_syscall_counter(num, shared_syscall_counter);
+
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     if (curproc->syscall_cnt < MAX_NUM_OF_SYSCALLS) {
       for (int i = 0; i <  MAX_NUM_OF_SYSCALLS; i++) {

@@ -10,6 +10,13 @@
 int
 exec(char *path, char **argv)
 {
+  pushcli();
+  __sync_synchronize();
+  for (int i = 0; i < ncpu; i++) {
+    cpus[i].syscall_counter = 0;
+  }
+  popcli();
+  shared_syscall_counter = 0;
   char *s, *last;
   int i, off;
   uint argc, sz, sp, ustack[3+MAXARG+1];

@@ -20,9 +20,9 @@ int nextpid = 1;
 extern void forkret(void);
 extern void trapret(void);
 
-// start of part 3 code
 extern char *syscall_names[];
-// end of part 3 code
+
+int shared_syscall_counter = 0;
 
 static void wakeup1(void *chan);
 

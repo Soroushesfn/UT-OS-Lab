@@ -34,6 +34,8 @@ int list_all_processes(void);
 int change_scheduling_queue(int, int);
 int sjf_config(int,int,int);
 void print_table(void);
+void get_syscall_counter(void);
+
 
 
 // ulib.c

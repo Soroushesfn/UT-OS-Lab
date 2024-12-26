@@ -28,10 +28,13 @@ struct cpu {
   // short current_queue;
 
   int cycles_cpu; // Number of CPU cycles
+
+  int syscall_counter;
 };
 
 extern struct cpu cpus[NCPU];
 extern int ncpu;
+extern int shared_syscall_counter;
 
 //PAGEBREAK: 17
 // Saved registers for kernel context switches.
