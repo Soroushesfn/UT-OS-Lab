@@ -179,3 +179,14 @@ int sys_get_syscall_counter(void)
   return get_syscall_counter();
 }
 
+int sys_test_reentrant(void)
+{
+  int val;
+  // get arguments
+  if(argint(0, &val) < 0)
+    return -1;
+
+  // call the test function
+  int stat = test_reentrant_func(val);
+  return stat;
+}

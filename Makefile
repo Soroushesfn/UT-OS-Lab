@@ -191,6 +191,7 @@ UPROGS=\
 	_sched_sys\
 	_test_p\
 	_syscall_num\
+	_rlktest\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
@@ -268,6 +269,7 @@ EXTRA=\
 	sched_sys.c\
 	test_p.c\
 	syscall_num.c\
+	rlktest.c\
 	README dot-bochsrc *.pl toc.* runoff runoff1 runoff.list\
 	.gdbinit.tmpl gdbutil\
 

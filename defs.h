@@ -135,7 +135,11 @@ int             sjf_config(int, int, int);
 void            do_aging(int);
 void            shared_syscall_counter_init(void);
 int             get_syscall_counter(void);
-
+// reentrant lock functions
+void            initreentrantlock(char *name);
+void            acquirereentrant();
+void            releasereentrantlock();
+int             test_reentrant_func(int n);
 
 // swtch.S
 void            swtch(struct context**, struct context*);

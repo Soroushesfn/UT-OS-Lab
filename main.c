@@ -36,6 +36,7 @@ main(void)
   userinit();      // first user process
   mpmain();        // finish this processor's setup
   shared_syscall_counter_init(); // intialize shared_syscall_counter
+  initreentrantlock("Reentrant"); // intialize reentrant lock
 }
 
 // Other CPUs jump here from entryother.S.

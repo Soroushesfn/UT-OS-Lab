@@ -108,14 +108,13 @@ extern int sys_create_palindrome(void);
 extern int sys_move_file(void);
 extern int sys_get_most_invoked_syscall(void);
 extern int sys_sort_syscalls(void);
-// start of part 4
 extern int sys_list_all_processes(void);
-// end of part 4
-
 extern int sys_change_scheduling_queue(void);
 extern int sys_print_table(void);
 extern int sys_sjf_config(void);
 extern int sys_get_syscall_counter(void);
+// reentrant lock syscall
+extern int sys_test_reentrant(void);
 
 // start of part 3 code
 // Add system call names
@@ -175,13 +174,13 @@ static int (*syscalls[])(void) = {
 [SYS_move_file] sys_move_file,
 [SYS_sort_syscalls] sys_sort_syscalls,
 [SYS_get_most_invoked_syscall] sys_get_most_invoked_syscall,
-// start of part 4
 [SYS_list_all_processes] sys_list_all_processes,
-// end of part 4
 [SYS_change_scheduling_queue]   sys_change_scheduling_queue,
 [SYS_print_table] sys_print_table,
 [SYS_sjf_config] sys_sjf_config,
-[SYS_get_syscall_counter] sys_get_syscall_counter
+[SYS_get_syscall_counter] sys_get_syscall_counter,
+// reentrant lock syscalls
+[SYS_test_reentrant] sys_test_reentrant,
 };
 
 struct {
@@ -266,4 +265,68 @@ syscall(void)
             curproc->pid, curproc->name, num);
     curproc->tf->eax = -1;
   }
+}
+
+// reentrant lock structure
+struct reentrantlock {
+  struct spinlock lock;
+  struct proc *owner;
+  int recursion;
+} rlk;
+
+// Reentrant lock functions
+void initreentrantlock(char *name) {
+  initlock(&(rlk.lock), name);
+  rlk.owner = 0;
+  rlk.recursion = 0;
+}
+
+void acquirereentrant() {
+  struct proc* proc = myproc();
+
+  // check if the owner has called
+  if (proc == rlk.owner) {
+    rlk.recursion++;
+    return;
+  }
+
+  acquire(&(rlk.lock));
+  rlk.owner = proc;
+  rlk.recursion = 1;
+}
+
+void releasereentrantlock() {
+  struct proc* proc = myproc();
+
+  // check if the owner has called
+  if (proc == rlk.owner) {
+    rlk.recursion--;
+    if (rlk.recursion > 0)
+      return;
+    release(&(rlk.lock));
+    rlk.owner = 0;
+  }
+  else
+    panic("Try to release Reentrant lock by NOT the owner!\n");
+}
+
+// function to test reentrant lock
+int test_reentrant_func(int n) {
+    // end condition
+    if (!n)
+        return 0;
+
+    // aquire lock
+    acquirereentrant();  
+    
+    // recursive call and print value
+    test_reentrant_func(--n);
+    
+    // print value with pid
+    cprintf("Pid: %d, Value: %d\n", myproc()->pid, n);
+
+    // release lock
+    releasereentrantlock();
+
+    return 0;
 }
