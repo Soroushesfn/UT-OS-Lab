@@ -289,7 +289,6 @@ void acquirereentrant() {
     rlk.recursion++;
     return;
   }
-
   acquire(&(rlk.lock));
   rlk.owner = proc;
   rlk.recursion = 1;
@@ -304,7 +303,6 @@ void releasereentrantlock() {
     if (rlk.recursion > 0)
       return;
     release(&(rlk.lock));
-    rlk.owner = 0;
   }
   else
     panic("Try to release Reentrant lock by NOT the owner!\n");
