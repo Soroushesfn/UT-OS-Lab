@@ -194,6 +194,7 @@ UPROGS=\
 	_test_p\
 	_syscall_num\
 	_rlktest\
+	_test_shared_memory\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
