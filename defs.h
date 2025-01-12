@@ -171,6 +171,8 @@ char*           strncpy(char*, const char*, int);
 // part 5
 void            init_shared_memory(void);
 char*           open_shared_memory(int);
+// function to close shared memory
+void            close_shared_memory(int);
 
 // syscall.c
 int             argint(int, int*);

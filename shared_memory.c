@@ -75,3 +75,35 @@ char* open_shared_memory(int id){
     release(&shared_memory.lock);
     return start_mem;
 }
+
+// function to close the opened shared memory
+void close_shared_memory(int id) {
+    struct proc* proc = myproc();
+    pde_t *pgdir = proc->pgdir;
+
+    if (proc->shared_memory_id != id || proc->shared_mem_addr == 0){
+        return;
+    }
+
+    acquire(&shared_memory.lock);
+
+    int index = find_shared_page_by_id(id);
+    shared_memory.table[index].num_of_refrences--;
+
+
+    uint a = PGROUNDUP((uint)proc->shared_mem_addr);
+    pte_t *pte = walkpgdir(pgdir, (char*)a, 0);
+    if(!pte)
+        a = PGADDR(PDX(a) + 1, 0, 0) - PGSIZE;
+    else if((*pte & PTE_P) != 0){
+        *pte = 0;
+    }
+
+    proc->shared_mem_addr = 0;
+    proc->shared_memory_id = 0;
+
+    if (shared_memory.table[index].num_of_refrences == 0)
+        kfree(shared_memory.table[index].frame);
+
+    release(&shared_memory.lock);
+}
