@@ -36,6 +36,8 @@ int test_reentrant(int);
 
 // part 5
 char* open_shared_memory(int);
+// syscall declaration for closing shared memory
+void close_shared_memory(int);
 
 // ulib.c
 int stat(const char*, struct stat*);

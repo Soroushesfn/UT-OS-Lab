@@ -117,6 +117,8 @@ extern int sys_test_reentrant(void);
 
 // part 5
 extern int sys_open_shared_memory(void);
+// syscall to close shared memory
+extern int sys_close_shared_memory(void);
 
 // start of part 3 code
 // Add system call names
@@ -184,6 +186,8 @@ static int (*syscalls[])(void) = {
 [SYS_test_reentrant] sys_test_reentrant,
 // part 5
 [SYS_open_shared_memory] sys_open_shared_memory,
+// syscall to close shared memory
+[SYS_close_shared_memory] sys_close_shared_memory,
 };
 
 struct {

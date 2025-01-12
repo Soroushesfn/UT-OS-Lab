@@ -41,3 +41,5 @@ SYSCALL(get_syscall_counter)
 SYSCALL(test_reentrant)
 // part 5
 SYSCALL(open_shared_memory)
+// for closing shared memory
+SYSCALL(close_shared_memory)

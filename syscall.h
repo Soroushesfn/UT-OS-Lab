@@ -31,5 +31,6 @@
 #define SYS_get_syscall_counter 30
 #define SYS_test_reentrant 31
 
-//  
 #define SYS_open_shared_memory 32
+// syscall to close shared memory
+#define SYS_close_shared_memory 33

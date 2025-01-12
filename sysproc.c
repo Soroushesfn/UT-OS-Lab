@@ -198,3 +198,11 @@ char* sys_open_shared_memory(void) {
     return 0;
   return open_shared_memory(id);
 }
+
+// wrapper for closing shared memory
+void sys_close_shared_memory(void) {
+  int id;
+  if (argint(0, &id) < 0)
+    return;
+  close_shared_memory(id);
+}
