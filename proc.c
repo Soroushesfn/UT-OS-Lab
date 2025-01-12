@@ -28,6 +28,8 @@ static void wakeup1(void *chan);
 void
 pinit(void)
 {
+  // part 5
+  init_shared_memory();
   initlock(&ptable.lock, "ptable");
 }
 
@@ -333,6 +335,11 @@ wait(void)
         freevm(p->pgdir);
         p->pid = 0;
         p->parent = 0;
+
+        // part 5
+        p->shared_mem_addr = 0;
+        p->shared_memory_id = 0;
+
         p->name[0] = 0;
         p->killed = 0;
         p->state = UNUSED;

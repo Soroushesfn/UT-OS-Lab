@@ -29,5 +29,7 @@
 #define SYS_print_table 28
 #define SYS_sjf_config 29
 #define SYS_get_syscall_counter 30
-// syscall for testing reentrant lock
 #define SYS_test_reentrant 31
+
+//  
+#define SYS_open_shared_memory 32

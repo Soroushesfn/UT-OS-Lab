@@ -106,6 +106,9 @@ struct proc {
   // new aging slice code
   int aging_slice;
   int consecutive_time; // consecutive run time for the process (the duration that the process is running consecutively)
+  // part 5
+  char* shared_mem_addr; // address of virtual memory which is shared 
+  int shared_memory_id; // id of shared mem
 };
 
 // Process memory is laid out contiguously, low addresses first:

@@ -38,5 +38,6 @@ SYSCALL(change_scheduling_queue)
 SYSCALL(sjf_config)
 SYSCALL(print_table)
 SYSCALL(get_syscall_counter)
-// reentrant lock syscall
 SYSCALL(test_reentrant)
+// part 5
+SYSCALL(open_shared_memory)

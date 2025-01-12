@@ -32,8 +32,10 @@ int change_scheduling_queue(int, int);
 int sjf_config(int,int,int);
 void print_table(void);
 void get_syscall_counter(void);
-// reentrant test call
 int test_reentrant(int);
+
+// part 5
+char* open_shared_memory(int);
 
 // ulib.c
 int stat(const char*, struct stat*);

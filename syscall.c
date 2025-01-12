@@ -113,8 +113,10 @@ extern int sys_change_scheduling_queue(void);
 extern int sys_print_table(void);
 extern int sys_sjf_config(void);
 extern int sys_get_syscall_counter(void);
-// reentrant lock syscall
 extern int sys_test_reentrant(void);
+
+// part 5
+extern int sys_open_shared_memory(void);
 
 // start of part 3 code
 // Add system call names
@@ -179,8 +181,9 @@ static int (*syscalls[])(void) = {
 [SYS_print_table] sys_print_table,
 [SYS_sjf_config] sys_sjf_config,
 [SYS_get_syscall_counter] sys_get_syscall_counter,
-// reentrant lock syscalls
 [SYS_test_reentrant] sys_test_reentrant,
+// part 5
+[SYS_open_shared_memory] sys_open_shared_memory,
 };
 
 struct {

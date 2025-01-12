@@ -190,3 +190,11 @@ int sys_test_reentrant(void)
   int stat = test_reentrant_func(val);
   return stat;
 }
+
+// part 5
+char* sys_open_shared_memory(void) {
+  int id;
+  if (argint(0, &id) < 0)
+    return 0;
+  return open_shared_memory(id);
+}
